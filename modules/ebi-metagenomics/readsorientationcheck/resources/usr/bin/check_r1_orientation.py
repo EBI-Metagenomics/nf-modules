@@ -9,24 +9,34 @@ import argparse
 import csv
 import sys
 from collections import defaultdict
+from collections.abc import Iterable
 from fractions import Fraction
 from pathlib import Path
+import logging
 
 
-def count_reads(fasta):
+def count_reads(fasta: Path) -> int:
     """Count the FASTA records that were searched."""
     with fasta.open() as reads:
         return sum(1 for line in reads if line.startswith(">"))
 
 
-def classify_reads(hits, tested, args):
-    """Calculate the forward percentage using the requested read count."""
+
+
+def classify_reads(
+    hits: Iterable[str], tested_reads_count: int, requested_reads_count: int, min_forward_pct: str, max_forward_pct: str) -> tuple[int, int, int, Fraction, str]:
+    
+    """Classify reads using an inclusive range of forward percentages."""
+    min_forward = Fraction(min_forward_pct)
+    max_forward = Fraction(max_forward_pct)
+
     best = defaultdict(dict)
     for line in hits:
         line = line.strip()
         if line.startswith("#") or not line:
             continue
         fields = line.split()
+
         # example cmsearch --tblout row:
         # 3 - 5S_rRNA RF00001 hmm 3 118 3 115 + - 6 0.68 0.1 77.8 1.8e-19 ! -
         # number of columns: 0-17, 17th being target description, but we don't use that info; could be 18 as well.
@@ -35,52 +45,61 @@ def classify_reads(hits, tested, args):
         
         if len(fields) < 17 or fields[9] not in ("+", "-"):
             raise ValueError(f"Unexpected cmsearch tblout row: {line.rstrip()}")
+
         if fields[16] != "!":  # Only included hits count.
+            logging.warning(
+                "Skipping cmsearch hit for read %s: inclusion flag is %s",
+                fields[0],
+                fields[16],
+            )
             continue
-        
+
         # fields[0] is the read name, fields[9] is strand, fields[14] is bit score for this hit
         read_id, strand, score = int(fields[0]), fields[9], float(fields[14])
-        if not 1 <= read_id <= tested:
+        if not 1 <= read_id <= tested_reads_count:
             raise ValueError(f"Unexpected target ID in cmsearch output: {read_id}")
         if read_id not in best:
             best[read_id][strand] = score
         elif strand not in best[read_id] or score > best[read_id][strand]:
             best[read_id][strand] = score
 
-    forward = reverse = 0
+    forward_readscount = reverse_readscount = 0
     for scores in best.values():
         # A missing strand ranks below every reported bit score.
         plus = scores.get("+", float("-inf"))
         minus = scores.get("-", float("-inf"))
         if plus > minus:
-            forward += 1
+            forward_readscount += 1
         elif minus > plus:
-            reverse += 1
+            reverse_readscount += 1
 
-    resolved = forward + reverse
-    forward_percent = Fraction(100 * forward, args.reads)
+    resolved = forward_readscount + reverse_readscount
+    forward_percent = Fraction(100 * forward_readscount, requested_reads_count)
     if resolved:
-        mixed = 100 - args.cutoff <= forward_percent <= args.cutoff
+        mixed = min_forward <= forward_percent <= max_forward
         classification = "mixed" if mixed else "not_mixed"
+
+    elif best:
+        # Accepted hits exist, but every hit-bearing read has equal
+        # best scores on both strands, so no orientation is resolved.
+        classification = "no_resolved_hits"
     else:
-        classification = "no_resolved_hits" if best else "no_hits"
+        # No hits passed the inclusion threshold.
+        classification = "no_hits"
 
-    return {
-        "sample": args.sample,
-        "cm_database": args.cm_database,
-        "reads_requested": args.reads,
-        "reads_tested": tested,
-        "resolved": resolved,
-        "forward": forward,
-        "reverse": reverse,
-        "no_hit": tested - len(best),
-        "forward_pct_of_requested": f"{float(forward_percent):.3f}",
-        "cutoff_pct": args.cutoff_pct,
-        "classification": classification,
-    }
+    no_hit_count = tested_reads_count - len(best)
+
+    return (
+        forward_readscount,
+        reverse_readscount,
+        no_hit_count,
+        forward_percent,
+        classification,
+    )    
 
 
-def parse_args():
+
+def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -92,50 +111,97 @@ def parse_args():
         help="FASTA of the reads searched by cmsearch, with record numbers as IDs",
     )
     parser.add_argument(
-        "--tblout",
+        "--cmsearch-hits-tblout",
         required=True,
         type=Path,
-        help="cmsearch --tblout table for the FASTA (searched with --cut_ga)",
-    )
+        help="Path to the cmsearch --tblout results file to read",
+    )    
     parser.add_argument(
         "--cm-database",
         required=True,
-        help="Name of the covariance-model database, for the output TSV",
+        type=Path,
+        help="Path to the covariance-model database file used by cmsearch, recorded in the output TSV",
     )
     parser.add_argument(
-        "--reads",
+        "--sampled-reads",
         type=int,
-        default=1000,
-        help="Number of R1 reads requested and denominator for the forward percentage (default: 1000)",
+        default=2500,
+        help="Number of R1 reads requested and denominator for the forward percentage (default: 2500)",
+    )
+
+
+    parser.add_argument(
+        "--min-forward-pct",
+        default="40",
+        help="Minimum forward percentage for mixed orientation, inclusive (default: 40)",
     )
     parser.add_argument(
-        "--cutoff-pct",
+        "--max-forward-pct",
         default="60",
-        help="Upper bound of the inclusive forward percentage range (default: 60, which gives 40 to 60)",
+        help="Maximum forward percentage for mixed orientation, inclusive (default: 60)",
     )
     args = parser.parse_args()
+
     try:
-        args.cutoff = Fraction(args.cutoff_pct)
+        min_forward = Fraction(args.min_forward_pct)
+        max_forward = Fraction(args.max_forward_pct)
     except (ValueError, ZeroDivisionError):
-        parser.error("--cutoff-pct must be a numeric percentage")
-    if not 50 <= args.cutoff <= 100:
-        parser.error("--cutoff-pct must be between 50 and 100")
-    if args.reads < 1:
-        parser.error("--reads must be positive")
+        parser.error(
+            "--min-forward-pct and --max-forward-pct must be numeric percentages"
+        )
+
+    if not 0 <= min_forward <= max_forward <= 100:
+        parser.error(
+            "Percentages must satisfy "
+            "0 <= min-forward-pct <= max-forward-pct <= 100"
+        )
+
+    if args.sampled_reads < 1:
+        parser.error("--sampled-reads must be positive")
     return args
 
 
-def main():
+def main() -> None:
     args = parse_args()
-    tested = count_reads(args.fasta)
-    with args.tblout.open() as hits:
-        row = classify_reads(hits, tested, args)
+    tested_reads_count = count_reads(args.fasta)
+
+    with args.cmsearch_hits_tblout.open() as hits:
+        (
+            forward_readscount,
+            reverse_readscount,
+            no_hit_count,
+            forward_percent,
+            classification,
+        ) = classify_reads(
+            hits=hits,
+            tested_reads_count=tested_reads_count,
+            requested_reads_count=args.sampled_reads,
+            
+            min_forward_pct=args.min_forward_pct,
+            max_forward_pct=args.max_forward_pct,
+        )
+
+    row = {
+        "sample": args.sample,
+        "cm_database": args.cm_database,
+        "reads_requested": args.sampled_reads,
+        "reads_tested": tested_reads_count,
+        "resolved": forward_readscount + reverse_readscount,
+        "forward": forward_readscount,
+        "reverse": reverse_readscount,
+        "no_hit": no_hit_count,
+        "forward_pct_of_requested": f"{float(forward_percent):.3f}",
+        "min_forward_pct": args.min_forward_pct,
+        "max_forward_pct": args.max_forward_pct,
+        "classification": classification,
+    }
 
     writer = csv.DictWriter(
         sys.stdout, fieldnames=row, delimiter="\t", lineterminator="\n"
     )
     writer.writeheader()
     writer.writerow(row)
+
 
 
 if __name__ == "__main__":

@@ -4,8 +4,13 @@ description: |
   Check whether the R1 reads of a sample have mixed orientation (forward and reverse reads in the same file).
   The module takes the first N R1 reads with seqkit and searches them with cmsearch (--hmmonly --cut_ga).
   A Python script then counts the reads that match each strand.
-  The sample is "mixed" when the forward percentage of the N requested reads is in the range 100 - cutoff to cutoff (inclusive).
-  Use task.ext.args for extra cmsearch arguments (for example "-Z 1000") and task.ext.args2 for the script (for example "--cutoff-pct 60").
+  The sample is "mixed" when the forward percentage of the N requested reads falls
+  between --min-forward-pct and --max-forward-pct, including both boundaries.
+  The defaults are 40 and 60, so forward percentages from 40% to 60% are classified as mixed.
+  The limits can be set independently, for example to 50 and 60 for a 50%-60% range.
+  Use task.ext.args for extra cmsearch arguments (for example "-Z 1000")
+  and task.ext.args2 for the script (for example "--min-forward-pct 40 --max-forward-pct 60").
+
 keywords:
   - amplicon
   - orientation
@@ -62,7 +67,7 @@ output:
           type: file
           description: |
             TSV file with a header and one row. Columns: sample, cm_database, reads_requested, reads_tested,
-            resolved, forward, reverse, no_hit, forward_pct_of_requested, cutoff_pct, classification
+            resolved, forward, reverse, no_hit, forward_pct_of_requested, min_forward_pct, max_forward_pct, classification
           pattern: "*.orientation.tsv"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV

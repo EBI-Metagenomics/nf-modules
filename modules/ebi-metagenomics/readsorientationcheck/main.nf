@@ -57,9 +57,9 @@ process READSORIENTATIONCHECK {
     check_r1_orientation.py \\
         --sample ${prefix} \\
         --fasta reads.fa \\
-        --tblout ${prefix}.cmsearch.tbl \\
+        --cmsearch-hits-tblout ${prefix}.cmsearch.tbl \\
         --cm-database ${covariance_model} \\
-        --reads ${n_reads} \\
+        --sampled-reads ${n_reads} \\
         ${args2} \\
         > ${prefix}.orientation.tsv
 
