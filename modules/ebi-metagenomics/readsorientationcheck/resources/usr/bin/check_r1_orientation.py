@@ -30,6 +30,14 @@ def classify_reads(
     min_forward = Fraction(min_forward_pct)
     max_forward = Fraction(max_forward_pct)
 
+
+def classify_reads(
+    hits: Iterable[str], tested_reads_count: int, requested_reads_count: int, min_forward_pct: str, max_forward_pct: str, min_hit_pct: str) -> tuple[int, int, int, Fraction, str]:
+    """Require sufficient accepted hits, then classify the forward percentage."""
+    min_forward = Fraction(min_forward_pct)
+    max_forward = Fraction(max_forward_pct)
+    min_hit = Fraction(min_hit_pct)
+
     best = defaultdict(dict)
     for line in hits:
         line = line.strip()
@@ -74,18 +82,20 @@ def classify_reads(
             reverse_readscount += 1
 
     resolved = forward_readscount + reverse_readscount
+    hit_reads_count = len(best)
+    hit_percent = Fraction(100 * hit_reads_count, requested_reads_count)
     forward_percent = Fraction(100 * forward_readscount, requested_reads_count)
-    if resolved:
-        mixed = min_forward <= forward_percent <= max_forward
-        classification = "mixed" if mixed else "not_mixed"
 
-    elif best:
-        # Accepted hits exist, but every hit-bearing read has equal
-        # best scores on both strands, so no orientation is resolved.
+    if not best:
+        classification = "no_hits"
+    elif hit_percent < min_hit:
+        classification = "insufficient_hits"
+    elif not resolved:
+        # Accepted hits exist, but all hit-bearing reads have tied strand scores.
         classification = "no_resolved_hits"
     else:
-        # No hits passed the inclusion threshold.
-        classification = "no_hits"
+        mixed = min_forward <= forward_percent <= max_forward
+        classification = "mixed" if mixed else "not_mixed"
 
     no_hit_count = tested_reads_count - len(best)
 
@@ -140,6 +150,15 @@ def parse_args() -> argparse.Namespace:
         default="60",
         help="Maximum forward percentage for mixed orientation, inclusive (default: 60)",
     )
+
+    parser.add_argument(
+        "--min-hit-pct",
+        default="50",
+        help=(
+            "Minimum percentage of requested reads with at least one accepted cmsearch hit, inclusive (default: 50)"
+        ),
+    )
+
     args = parser.parse_args()
 
     try:
@@ -155,6 +174,15 @@ def parse_args() -> argparse.Namespace:
             "Percentages must satisfy "
             "0 <= min-forward-pct <= max-forward-pct <= 100"
         )
+
+    # validation
+    try:
+        min_hit = Fraction(args.min_hit_pct)
+    except (ValueError, ZeroDivisionError):
+        parser.error("--min-hit-pct must be a numeric percentage")
+
+    if not 0 <= min_hit <= 100:
+        parser.error("--min-hit-pct must be between 0 and 100")
 
     if args.sampled_reads < 1:
         parser.error("--sampled-reads must be positive")
@@ -179,7 +207,12 @@ def main() -> None:
             
             min_forward_pct=args.min_forward_pct,
             max_forward_pct=args.max_forward_pct,
+            min_hit_pct=args.min_hit_pct,
         )
+
+    # Calculating the minimum percentage of reads with hits
+    hit_reads_count = tested_reads_count - no_hit_count
+    hit_percent = Fraction(100 * hit_reads_count, args.sampled_reads)
 
     row = {
         "sample": args.sample,
@@ -193,6 +226,9 @@ def main() -> None:
         "forward_pct_of_requested": f"{float(forward_percent):.3f}",
         "min_forward_pct": args.min_forward_pct,
         "max_forward_pct": args.max_forward_pct,
+        "hit_reads": hit_reads_count,
+        "hit_pct_of_requested": f"{float(hit_percent):.3f}",
+        "min_hit_pct": args.min_hit_pct,
         "classification": classification,
     }
 
