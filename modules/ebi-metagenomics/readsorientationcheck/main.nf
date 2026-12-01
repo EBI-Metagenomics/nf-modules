@@ -36,7 +36,7 @@ process READSORIENTATIONCHECK {
     seqkit head -n ${n_reads} ${r1} \\
         | seqkit fq2fa \\
         | seqkit replace -p '^.+\$' -r '{nr}' \\
-        > reads.fa
+        > sampled_reads.fa
 
     if [ -s reads.fa ]; then
         cmsearch \\
