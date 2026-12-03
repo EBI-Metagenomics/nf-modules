@@ -36,21 +36,82 @@ The default `--z-mb 1000` is fixed across all search chunks. `--chunk-pairs`
 defaults to 100000 and limits memory; it does not limit the total number of
 reads processed. Read pairs never cross chunks.
 
-Only `!` hits are accepted. For each mate, compare the maximum score on each
-strand across models. Opposite-strand score ties remain unresolved.
 
-- A: R1+ and R2-; forward is original R1 and reverse is original R2.
-- B: R1- and R2+; forward is original R2 and reverse is original R1.
-- Default `--pair-policy both`: retain only opposite resolved mate calls.
-- `--pair-policy either`: additionally infer a no-hit mate from its resolved
-  partner. Never override ties or same-strand conflicts.
 
-Combined output order is all A pairs then all B pairs, identically in both
-mates. Sequences and quality strings are unchanged. Headers become
-`@PREFIX.PAIR_NUMBER/1` or `/2`; original headers and all decisions are audited.
-Rejected original mates remain paired in separate FASTQs. Empty input or zero
-retained pairs fails the process. Final FASTQs are reread and checked for gzip
-integrity, matching names, lengths and pair accounting.
+### Original files and cmsearch orientation calls
+
+- R1 means a read from the original `reads_1.fastq` file.
+- R2 means its matching mate from the original `reads_2.fastq` file.
+- R1 and R2 identify the input files; they do not specify orientation.
+
+A cmsearch hit is a match between a read and a model in the supplied
+database. Only hits marked `!` (passing the inclusion threshold) are accepted.
+For each read, compare the highest accepted score on each strand across models. 
+The winning strand determines the orientation call:
+`+` means forward and `-` means reverse relative to the model.
+Equal best scores on opposite strands remain unresolved.
+
+### Where each read goes
+
+R1/R2 identify the original input FASTQs; `+`/`-` are cmsearch strand
+calls relative to the Rfam model.
+
+- **A — keep mate order:** cmsearch identifies the read from original
+  `reads_1` as forward relative to the Rfam model, and its mate from
+  original `reads_2` as reverse. Send them to the forward and reverse
+  outputs, respectively.
+
+- **B — swap mate order:** cmsearch identifies the read from original
+  `reads_1` as reverse relative to the Rfam model, and its mate from
+  original `reads_2` as forward. Send original `reads_2` to the forward
+  output and original `reads_1` to the reverse output.
+
+Only output destinations change; sequences are not reverse-complemented.
+
+Group A has the mate orientation expected downstream; group B has the
+opposite mate orientation and requires swapping output destinations.
+A mixed-orientation sample contains both types of pairs.
+
+| Group | Original mate | cmsearch call | Intermediate FASTQ | Final FASTQ |
+| --- | --- | --- | --- | --- |
+| A | R1 | `+` | `read1fw.fastq.gz` | `forward_1.fastq.gz` |
+| A | R2 | `-` | `read2rv.fastq.gz` | `reverse_2.fastq.gz` |
+| B | R1 | `-` | `read1rv.fastq.gz` | `reverse_2.fastq.gz` |
+| B | R2 | `+` | `read2fw.fastq.gz` | `forward_1.fastq.gz` |
+
+Filenames omit the sample prefix. Final forward and reverse files both
+concatenate group A followed by group B, preserving matching pair order.
+
+Swapping changes only each mate's output destination: sequences are
+not reverse-complemented, and quality strings remain unchanged.
+
+
+
+
+### Pair retention and sequence preservation
+
+- Default `--pair-policy both`: retain only pairs with resolved,
+  opposite orientation calls.
+- `--pair-policy either`: additionally retain a pair when one mate has a
+  resolved call and the other has no accepted hit. Infer the no-hit mate
+  to have the opposite orientation and assign the pair to A or B.
+- Neither policy retains opposite-strand score ties or same-strand
+  conflicts between mates.
+
+No reads are reverse-complemented. Nucleotide sequences and quality
+strings are written unchanged; group B mates simply switch output roles.
+
+Retained read headers become `@PREFIX.PAIR_NUMBER/1` for forward reads
+and `@PREFIX.PAIR_NUMBER/2` for reverse reads. Original headers and
+orientation decisions are recorded in the audit file.
+
+Rejected reads retain their original headers and remain paired in
+separate FASTQs. Empty input or zero retained pairs fails the process.
+Final FASTQs are reread and checked for gzip integrity, matching names,
+lengths and pair accounting.
+
+
+## Implementation
 
 `sort_mixed_reads.py` is the module entry point. It imports the already-tested
 functions from `prepare_mixed_orientation.py`, which remains alongside it.
