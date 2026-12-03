@@ -1,0 +1,192 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: readsorientationsort
+description: Sort already-selected mixed-orientation paired-end rRNA reads with cmsearch. Every read in R1 and R2
+  is searched using --hmmonly --cut_ga, in bounded chunks, with fixed -Z 1000 by default. Emit four orientation
+  partitions and combined forward/reverse FASTQs for one downstream DADA2 run. The calling workflow owns detection
+  and non-mixed pass-through. Default pair-policy both requires opposite resolved calls on both mates; either additionally
+  infers a no-hit mate from its resolved partner. Ties and same-strand conflicts are excluded. Sequences and quality
+  strings are preserved; output IDs and mate suffixes are normalized and original headers are retained in the audit
+  TSV. Use task.ext.args for --pair-policy, --z-mb and --chunk-pairs. No samplesheet is generated. Zero retained
+  pairs fails the task.
+keywords:
+- amplicon
+- orientation
+- paired-end
+- cmsearch
+- rfam
+tools:
+- infernal:
+    description: Infernal RNA homology search tools.
+    homepage: http://eddylab.org/infernal/
+    documentation: http://eddylab.org/infernal/Userguide.pdf
+    tool_dev_url: https://github.com/EddyRivasLab/infernal
+    doi: 10.1093/bioinformatics/btt509
+    licence:
+    - BSD-3-Clause
+    identifier: biotools:infernal
+- python:
+    description: Python interpreter used by the sorting scripts.
+    homepage: https://www.python.org/
+    documentation: https://docs.python.org/3/
+    licence:
+    - Python-2.0
+input:
+- - meta:
+      type: map
+      description: Sample metadata, for example [id:'sample1', single_end:false].
+  - reads:
+      type: file
+      description: Exactly two synchronized raw FASTQs in [R1, R2] order, plain or gzip. Paired-end only.
+      pattern: '*.{fastq,fq,fastq.gz,fq.gz}'
+      ontologies: []
+- covariance_model:
+    type: file
+    description: rRNA model database with gathering cutoffs, for example the pipeline ribo.cm.
+    pattern: '*.cm'
+    ontologies: []
+output:
+  reads:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - forward:
+        type: file
+        description: 'Combined forward FASTQ: read1fw followed by read2fw. Tuple order is [meta, forward, reverse].'
+        pattern: '*.forward_1.fastq.gz'
+        ontologies: []
+    - reverse:
+        type: file
+        description: 'Combined reverse FASTQ: read2rv followed by read1rv, in matching pair order.'
+        pattern: '*.reverse_2.fastq.gz'
+        ontologies: []
+  a_reads:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - read1fw:
+        type: file
+        description: Original R1 from group A, forward.
+        pattern: '*.read1fw.fastq.gz'
+        ontologies: []
+    - read2rv:
+        type: file
+        description: Matching original R2 from group A, reverse.
+        pattern: '*.read2rv.fastq.gz'
+        ontologies: []
+  b_reads:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - read2fw:
+        type: file
+        description: Original R2 from group B, forward; now mate 1.
+        pattern: '*.read2fw.fastq.gz'
+        ontologies: []
+    - read1rv:
+        type: file
+        description: Matching original R1 from group B, reverse; now mate 2.
+        pattern: '*.read1rv.fastq.gz'
+        ontologies: []
+  rejected_reads:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - rejected_r1:
+        type: file
+        description: Rejected original R1 records with original headers.
+        pattern: '*.rejected_1.fastq.gz'
+        ontologies: []
+    - rejected_r2:
+        type: file
+        description: Matching rejected original R2 records with original headers.
+        pattern: '*.rejected_2.fastq.gz'
+        ontologies: []
+  tsv:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - summary:
+        type: file
+        description: One-row TSV with sample, pair_policy, input_pairs, A_pairs, B_pairs, retained_pairs, rejected_pairs,
+          both_mates, one_mate_inferred, tied_orientation, no_hits, same_strand_conflict, one_mate_no_hit, retained_pct,
+          forward_file and reverse_file.
+        pattern: '*.orientation_sort.tsv'
+        ontologies: []
+  decisions:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - decisions:
+        type: file
+        description: Gzipped TSV mapping input pair numbers and both original headers to output IDs, mate orientation
+          calls, groups and reasons.
+        pattern: '*.pair_decisions.tsv.gz'
+        ontologies: []
+  cmsearch_tbl:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - tables:
+        type: file
+        description: List of gzipped per-chunk cmsearch tables. Target NUMBER/1 or NUMBER/2 refers to the global
+          input pair number and original mate.
+        pattern: '*.tbl.gz'
+        ontologies: []
+  logs:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - logs:
+        type: file
+        description: 'Two log files: cmsearch stdout and stderr.'
+        pattern: '*.log'
+        ontologies: []
+    - commands:
+        type: file
+        description: JSON-lines log of exact cmsearch commands. Paths record the execution workspace.
+        pattern: commands.jsonl
+        ontologies: []
+  versions_infernal:
+  - - ${task.process}:
+        type: string
+        description: The process name.
+    - infernal:
+        type: string
+        description: The tool name.
+    - cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//':
+        type: eval
+        description: Expression used to obtain the version.
+  versions_python:
+  - - ${task.process}:
+        type: string
+        description: The process name.
+    - python:
+        type: string
+        description: The tool name.
+    - python --version | sed 's/Python //g':
+        type: eval
+        description: Expression used to obtain the version.
+topics:
+  versions:
+  - - ${task.process}:
+        type: string
+        description: The process name.
+    - infernal:
+        type: string
+        description: The tool name.
+    - cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//':
+        type: eval
+        description: Expression used to obtain the version.
+  - - ${task.process}:
+        type: string
+        description: The process name.
+    - python:
+        type: string
+        description: The tool name.
+    - python --version | sed 's/Python //g':
+        type: eval
+        description: Expression used to obtain the version.
+authors:
+- Ingrida Olendraite
+maintainers:
+- Ingrida Olendraite
