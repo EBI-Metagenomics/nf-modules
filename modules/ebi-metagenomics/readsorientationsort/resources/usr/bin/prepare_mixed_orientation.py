@@ -21,13 +21,17 @@ from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
 
+###################################################################
+# Functions #######################################################
 
+# Opens a plain or gzip-compressed FASTQ, detecting compression from its contents.
 def open_reads(path):
     with path.open("rb") as handle:
         compressed = handle.read(2) == b"\x1f\x8b"
     return gzip.open(path, "rt", encoding="ascii") if compressed else path.open(encoding="ascii")
 
 
+# Reads FASTQ records for a read and validates their structure, sequence/quality lengths and quality characters.
 def records(path):
     with open_reads(path) as handle:
         for number, header in enumerate(handle, 1):
@@ -43,7 +47,7 @@ def records(path):
                 raise ValueError(f"{path}: invalid four-line FASTQ record {number}")
             yield header, sequence, separator, quality
 
-
+# Extracts the pair ID from a header and checks any recognised mate-number annotation.
 def read_name(header, mate):
     fields = header[1:].split()
     name = fields[0]
@@ -56,7 +60,7 @@ def read_name(header, mate):
             raise ValueError(f"Input R{mate} has wrong CASAVA mate field: {header}")
     return name
 
-
+# Reads R1 and R2 together, checking matching pair IDs and equal record counts.
 def paired_records(r1, r2):
     for number, pair in enumerate(itertools.zip_longest(records(r1), records(r2)), 1):
         first, second = pair
@@ -66,7 +70,7 @@ def paired_records(r1, r2):
             raise ValueError(f"Input mate names disagree at pair {number}: {first[0]} / {second[0]}")
         yield number, first, second
 
-
+# Reads the sample’s existing orientation classification from arguments or a TSV.
 def read_detection(args):
     if args.classification:
         return {"sample": args.sample, "classification": args.classification,
@@ -83,7 +87,7 @@ def read_detection(args):
         raise ValueError(f"Unsupported classification: {row['classification']!r}")
     return row
 
-
+# Converts accepted cmsearch hits into each read’s best-strand call, leaving score ties unresolved.
 def parse_hits(table, first_pair, last_pair):
     """Use the maximum included bit score on each strand, across all models."""
     best = {}
@@ -113,6 +117,7 @@ def parse_hits(table, first_pair, last_pair):
     return calls
 
 
+# Assigns a pair to A, B or rejected according to its orientation calls and pairing policy.
 def choose_pair(first, second, policy):
     if first == "tie" or second == "tie":
         return "rejected", "tied_orientation"
@@ -129,7 +134,7 @@ def choose_pair(first, second, policy):
         return ("A" if first == "+" or second == "-" else "B"), "one_mate_inferred"
     return "rejected", "one_mate_no_hit"
 
-
+# Writes a FASTQ record, optionally renaming it while preserving sequence and quality.
 def write_record(handle, record, name=None, mate=None):
     header, sequence, separator, quality = record
     if name is not None:
@@ -137,6 +142,7 @@ def write_record(handle, record, name=None, mate=None):
     handle.write(f"{header}\n{sequence}\n{separator}\n{quality}\n")
 
 
+# Runs cmsearch on a batch of paired reads, saves search records and returns orientation calls.
 def search_chunk(chunk, args, work, chunk_number):
     fasta = work / "search.fa"
     table = work / "search.tbl"
@@ -160,6 +166,7 @@ def search_chunk(chunk, args, work, chunk_number):
     return calls
 
 
+# Concatenates FASTQs in the specified order into one gzip-compressed file.
 def combine_fastqs(paths, destination):
     # Recompress into one gzip member for compatibility with downstream readers.
     with gzip.open(destination, "wb", compresslevel=6) as output:
@@ -167,7 +174,7 @@ def combine_fastqs(paths, destination):
             with gzip.open(path, "rb") as source:
                 shutil.copyfileobj(source, output)
 
-
+# Coordinates searching, sorting, renaming, auditing, combining and final pair validation.
 def sort_mixed(args, staging):
     work = staging / "cmsearch"
     work.mkdir()
@@ -219,8 +226,10 @@ def sort_mixed(args, staging):
     if verified != counts["retained_pairs"]:
         raise ValueError("Final combined FASTQ count mismatch")
     return counts, args.outdir / forward.name, args.outdir / reverse.name
+###################################################################
 
 
+# Main | Runs the standalone sort-or-passthrough workflow and writes reports plus a samplesheet.
 def main(args):
     detection = read_detection(args)
     mixed = detection["classification"] == "mixed"
@@ -264,6 +273,7 @@ def main(args):
     print(args.outdir / "samplesheet.csv")
 
 
+# Reads and validates the standalone script’s command-line arguments.
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample", required=True)
