@@ -1,13 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: readsorientationsort
-description: Sort already-selected mixed-orientation paired-end rRNA reads with cmsearch. Every read in R1 and R2
-  is searched using --hmmonly --cut_ga, in bounded chunks, with fixed -Z 1000 by default. Emit four orientation
-  partitions and combined forward/reverse FASTQs for one downstream DADA2 run. The calling workflow owns detection
-  and non-mixed pass-through. Default pair-policy both requires opposite resolved calls on both mates; either additionally
-  infers a no-hit mate from its resolved partner. Ties and same-strand conflicts are excluded. Sequences and quality
-  strings are preserved; output IDs and mate suffixes are normalized and original headers are retained in the audit
-  TSV. Use task.ext.args for --pair-policy, --z-mb and --chunk-pairs. No samplesheet is generated. Zero retained
-  pairs fails the task.
+description: Sort already-selected mixed-orientation paired-end rRNA reads with cmsearch. Every read in R1
+  and R2 is searched using --hmmonly --cut_ga, after full FASTQ-to-FASTA conversion by SeqKit, with fixed -Z
+  1000 by default. Emit four orientation partitions and combined forward/reverse FASTQs for one downstream
+  DADA2 run. The calling workflow owns detection and non-mixed pass-through. Default pair-policy both requires
+  opposite resolved calls on both mates; either additionally infers a no-hit mate from its resolved partner.
+  Ties and same-strand conflicts are excluded. Sequences and quality strings are preserved; original identifiers are preserved; output mate suffixes are normalized and original headers are retained in the audit TSV. Use task.ext.pair_policy
+  and task.ext.z_mb. Below 50% of R1 reads with an accepted hit, override status to not_mixed with reason insufficient_hits and pass all original mates through. Exactly 50% passes. No samplesheet is generated. Empty input or zero retained pairs at adequate coverage fails.
 keywords:
 - amplicon
 - orientation
@@ -24,8 +23,15 @@ tools:
     licence:
     - BSD-3-Clause
     identifier: biotools:infernal
+- seqkit:
+    description: Convert complete FASTQs and extract groups in matching pair order.
+    homepage: https://bioinf.shenwei.me/seqkit/
+    documentation: https://bioinf.shenwei.me/seqkit/usage/
+    tool_dev_url: https://github.com/shenwei356/seqkit
+    licence:
+    - MIT
 - python:
-    description: Python interpreter used by the sorting scripts.
+    description: Interpret sorted cmsearch hits and audit pair decisions.
     homepage: https://www.python.org/
     documentation: https://docs.python.org/3/
     licence:
@@ -45,19 +51,26 @@ input:
     pattern: '*.cm'
     ontologies: []
 output:
+  classification:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - classification:
+        type: string
+        description: Effective status; not_mixed below 50 percent R1 accepted-hit coverage, otherwise the initial mixed status.
   reads:
   - - meta:
         type: map
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - forward:
         type: file
-        description: 'Combined forward FASTQ: read1fw followed by read2fw. Tuple order is [meta, forward, reverse].'
-        pattern: '*.forward_1.fastq.gz'
+        description: 'Sorted forward FASTQ, or all original R1 reads in passthrough mode. Tuple order is [meta, output_R1, output_R2].'
+        pattern: '*.{forward_1,original_1}.fastq.gz'
         ontologies: []
     - reverse:
         type: file
-        description: 'Combined reverse FASTQ: read2rv followed by read1rv, in matching pair order.'
-        pattern: '*.reverse_2.fastq.gz'
+        description: 'Sorted reverse FASTQ, or all original R2 reads in passthrough mode, in matching pair order.'
+        pattern: '*.{reverse_2,original_2}.fastq.gz'
         ontologies: []
   a_reads:
   - - meta:
@@ -65,12 +78,12 @@ output:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - read1fw:
         type: file
-        description: Original R1 from group A, forward.
+        description: Original R1 from group A, forward. Not emitted in passthrough mode.
         pattern: '*.read1fw.fastq.gz'
         ontologies: []
     - read2rv:
         type: file
-        description: Matching original R2 from group A, reverse.
+        description: Matching original R2 from group A, reverse. Not emitted in passthrough mode.
         pattern: '*.read2rv.fastq.gz'
         ontologies: []
   b_reads:
@@ -79,12 +92,12 @@ output:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - read2fw:
         type: file
-        description: Original R2 from group B, forward; now mate 1.
+        description: Original R2 from group B, forward; now mate 1. Not emitted in passthrough mode.
         pattern: '*.read2fw.fastq.gz'
         ontologies: []
     - read1rv:
         type: file
-        description: Matching original R1 from group B, reverse; now mate 2.
+        description: Matching original R1 from group B, reverse; now mate 2. Not emitted in passthrough mode.
         pattern: '*.read1rv.fastq.gz'
         ontologies: []
   rejected_reads:
@@ -93,12 +106,12 @@ output:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - rejected_r1:
         type: file
-        description: Rejected original R1 records with original headers.
+        description: Rejected original R1 records with original headers. Not emitted in passthrough mode.
         pattern: '*.rejected_1.fastq.gz'
         ontologies: []
     - rejected_r2:
         type: file
-        description: Matching rejected original R2 records with original headers.
+        description: Matching rejected original R2 records with original headers. Not emitted in passthrough mode.
         pattern: '*.rejected_2.fastq.gz'
         ontologies: []
   tsv:
@@ -108,8 +121,8 @@ output:
     - summary:
         type: file
         description: One-row TSV with sample, pair_policy, input_pairs, A_pairs, B_pairs, retained_pairs, rejected_pairs,
-          both_mates, one_mate_inferred, tied_orientation, no_hits, same_strand_conflict, one_mate_no_hit, retained_pct,
-          forward_file and reverse_file.
+          both_mates, one_mate_inferred, tied_orientation, no_hits, same_strand_conflict, one_mate_no_hit,
+          retained_pct, forward_file, reverse_file, initial_classification, classification, action, override_reason, r1_reads, r1_reads_with_hits, r1_hit_pct and passthrough_pairs.
         pattern: '*.orientation_sort.tsv'
         ontologies: []
   decisions:
@@ -118,8 +131,8 @@ output:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - decisions:
         type: file
-        description: Gzipped TSV mapping input pair numbers and both original headers to output IDs, mate orientation
-          calls, groups and reasons.
+        description: Gzipped TSV mapping input pair numbers and both original headers to preserved output IDs, mate orientation
+          calls, groups and reasons. Passthrough rows preserve full headers and have an empty output_id.
         pattern: '*.pair_decisions.tsv.gz'
         ontologies: []
   cmsearch_tbl:
@@ -128,8 +141,8 @@ output:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - tables:
         type: file
-        description: List of gzipped per-chunk cmsearch tables. Target NUMBER/1 or NUMBER/2 refers to the global
-          input pair number and original mate.
+        description: Two gzipped cmsearch tables, one per complete mate FASTA. Target NUMBER/1 or NUMBER/2
+          refers to the global input pair number and original mate.
         pattern: '*.tbl.gz'
         ontologies: []
   logs:
@@ -138,13 +151,8 @@ output:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - logs:
         type: file
-        description: 'Two log files: cmsearch stdout and stderr.'
+        description: 'Two cmsearch logs, one per mate; exact commands are recorded in Nextflow .command.sh.'
         pattern: '*.log'
-        ontologies: []
-    - commands:
-        type: file
-        description: JSON-lines log of exact cmsearch commands. Paths record the execution workspace.
-        pattern: commands.jsonl
         ontologies: []
   versions_infernal:
   - - ${task.process}:
@@ -166,6 +174,16 @@ output:
     - python --version | sed 's/Python //g':
         type: eval
         description: Expression used to obtain the version.
+  versions_seqkit:
+  - - ${task.process}:
+        type: string
+        description: The process name.
+    - seqkit:
+        type: string
+        description: The tool name.
+    - seqkit version | sed 's/seqkit v//':
+        type: eval
+        description: Expression used to obtain the version.
 topics:
   versions:
   - - ${task.process}:
@@ -184,6 +202,15 @@ topics:
         type: string
         description: The tool name.
     - python --version | sed 's/Python //g':
+        type: eval
+        description: Expression used to obtain the version.
+  - - ${task.process}:
+        type: string
+        description: The process name.
+    - seqkit:
+        type: string
+        description: The tool name.
+    - seqkit version | sed 's/seqkit v//':
         type: eval
         description: Expression used to obtain the version.
 authors:
