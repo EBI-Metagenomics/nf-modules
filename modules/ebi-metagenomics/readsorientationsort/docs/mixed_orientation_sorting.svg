@@ -10,8 +10,8 @@
    inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
    sodipodi:docname="mixed_orientation_sorting.svg"
    inkscape:export-filename="mixed_orientation_sorting.png"
-   inkscape:export-xdpi="96"
-   inkscape:export-ydpi="96"
+   inkscape:export-xdpi="200"
+   inkscape:export-ydpi="200"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -27,14 +27,14 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      inkscape:zoom="0.871686"
-     inkscape:cx="72.273732"
+     inkscape:cx="71.700131"
      inkscape:cy="405.53594"
      inkscape:window-width="1920"
      inkscape:window-height="1022"
      inkscape:window-x="0"
      inkscape:window-y="30"
      inkscape:window-maximized="0"
-     inkscape:current-layer="layer1" />
+     inkscape:current-layer="g11" />
   <defs
      id="defs1">
     <marker
@@ -380,7 +380,7 @@
                style="font-size:5.64444px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
                x="130.07411"
                y="94.288681"
-               id="tspan8">R1 reads with hits &gt; 50% </tspan><tspan
+               id="tspan8">R1 reads with hits ≥ 50% </tspan><tspan
                sodipodi:role="line"
                style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
                x="130.07411"
