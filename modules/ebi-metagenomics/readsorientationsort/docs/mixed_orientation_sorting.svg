@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="174.93132mm"
+   height="187.07713mm"
+   viewBox="0 0 174.93132 187.07713"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   sodipodi:docname="mixed_orientation_sorting.svg"
+   inkscape:export-filename="mixed_orientation_sorting.png"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.871686"
+     inkscape:cx="72.273732"
+     inkscape:cy="405.53594"
+     inkscape:window-width="1920"
+     inkscape:window-height="1022"
+     inkscape:window-x="0"
+     inkscape:window-y="30"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-4"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-8" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-4-2"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-8-3" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6-8"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0-2" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-4-9"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-8-0" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6-0"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0-20" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6-0-4"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0-20-2" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6-0-5"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0-20-6" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6-0-2"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0-20-5" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="RoundedArrow-6-7"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Rounded arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.7)"
+         d="m -0.21114562,-4.1055728 6.42229122,3.21114561 a 1,1 90 0 1 0,1.78885438 L -0.21114562,4.1055728 A 1.236068,1.236068 31.717474 0 1 -2,3 v -6 a 1.236068,1.236068 148.28253 0 1 1.78885438,-1.1055728 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path8-0-3" />
+    </marker>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-30.911249,3.6935248)">
+    <g
+       id="g23-3"
+       transform="matrix(0.99998704,0,0,1.0458277,28.692072,13.983536)"
+       style="fill:none;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1">
+      <g
+         id="g25-9"
+         transform="translate(0,-4.0983601)">
+        <rect
+           style="fill:#ffffff;fill-opacity:1;stroke:#26695a;stroke-width:0.1;stroke-dasharray:none;stroke-opacity:1"
+           id="rect30"
+           width="174.83359"
+           height="178.7795"
+           x="2.2692053"
+           y="-12.7541"
+           ry="0.043379586" />
+      </g>
+    </g>
+    <g
+       id="g33"
+       transform="translate(3.4258471,2.6448879)">
+      <g
+         id="g32">
+        <g
+           id="g16-1-4"
+           transform="translate(19.442317,70.801654)">
+          <rect
+             style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:0.893185;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9-7-1-7-4-81"
+             width="54.277813"
+             height="21.102777"
+             x="100.30763"
+             y="78.573456"
+             ry="6.0960808" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+             x="127.47548"
+             y="83.189629"
+             id="text1-1-5-1-6-6-8"><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="127.47548"
+               y="83.189629"
+               id="tspan19-3">Combine all: A&amp;B</tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="127.47548"
+               y="90.245186"
+               id="tspan26"> into matching</tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="127.47548"
+               y="97.300751"
+               id="tspan22">forward &amp; reverse files</tspan></text>
+        </g>
+      </g>
+      <g
+         id="g31">
+        <text
+           xml:space="preserve"
+           style="font-size:4.23333px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;fill:#ffffff;stroke:#000000;stroke-width:1.5"
+           x="36.680004"
+           y="7.0856247"
+           id="text1"><tspan
+             sodipodi:role="line"
+             id="tspan1"
+             style="font-size:4.23333px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5"
+             x="36.680004"
+             y="7.0856247">if detected as mixed orientation </tspan><tspan
+             sodipodi:role="line"
+             style="font-size:4.23333px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5"
+             x="36.680004"
+             y="11.318954"
+             id="tspan2">from the first XXXX reads (R1)</tspan></text>
+        <g
+           id="g10"
+           transform="translate(28.414199,-44.081841)">
+          <rect
+             style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:1;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9"
+             width="73.873764"
+             height="19.435341"
+             x="90.394882"
+             y="48.057667"
+             ry="5.6143994" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+             x="93.280464"
+             y="56.269138"
+             id="text1-1"><tspan
+               sodipodi:role="line"
+               style="font-size:5.64444px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="93.280464"
+               y="56.269138"
+               id="tspan2-5">Input: <tspan
+   style="fill:#ffffff;fill-opacity:1"
+   id="tspan6">Complete R1 and R2</tspan></tspan><tspan
+               sodipodi:role="line"
+               style="font-size:5.64444px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="93.280464"
+               y="63.324699"
+               id="tspan3">            cmsearch + Rfam</tspan></text>
+        </g>
+        <text
+           xml:space="preserve"
+           style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+           x="129.79811"
+           y="63.421341"
+           id="text1-1-0"><tspan
+             sodipodi:role="line"
+             style="font-size:5.64444px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+             x="129.79811"
+             y="63.421341"
+             id="tspan3-0">No</tspan></text>
+        <text
+           xml:space="preserve"
+           style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+           x="167.57816"
+           y="63.421341"
+           id="text1-1-0-5"><tspan
+             sodipodi:role="line"
+             style="font-size:5.64444px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+             x="167.57816"
+             y="63.421341"
+             id="tspan3-0-7">Yes</tspan></text>
+        <g
+           id="g11"
+           transform="translate(26.234084,-48.656475)">
+          <rect
+             style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:1;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9-7"
+             width="73.873764"
+             height="19.435341"
+             x="92.574997"
+             y="86.489586"
+             ry="5.6143994" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+             x="130.07411"
+             y="94.288681"
+             id="text1-1-5"><tspan
+               sodipodi:role="line"
+               style="font-size:5.64444px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="130.07411"
+               y="94.288681"
+               id="tspan8">R1 reads with hits &gt; 50% </tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="130.07411"
+               y="101.34424"
+               id="tspan9">(don't want to loose many reads)</tspan></text>
+        </g>
+        <g
+           id="g16"
+           transform="translate(-1.5366927,-17.255215)">
+          <rect
+             style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:0.893185;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9-7-1"
+             width="54.277813"
+             height="21.102777"
+             x="139.99513"
+             y="88.892204"
+             ry="6.0960808" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+             x="167.16298"
+             y="93.508377"
+             id="text1-1-5-1"><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="167.16298"
+               y="93.508377"
+               id="tspan9-1">for each reads pair: </tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="167.16298"
+               y="100.56393"
+               id="tspan15">check all hits for R1 and R2</tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="167.16298"
+               y="107.6195"
+               id="tspan16">of a pair</tspan></text>
+        </g>
+        <rect
+           style="fill:#ebf2f0;fill-opacity:1;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+           id="rect1-9-7-2"
+           width="68.962166"
+           height="26.783335"
+           x="46.923721"
+           y="55.254795"
+           ry="7.7370572" />
+        <text
+           xml:space="preserve"
+           style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+           x="81.383102"
+           y="62.711246"
+           id="text1-1-5-3"><tspan
+             sodipodi:role="line"
+             style="font-size:4.23333px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+             x="81.383102"
+             y="62.711246"
+             id="tspan13">running the default pipeline</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:4.23333px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+             x="81.383102"
+             y="69.766808"
+             id="tspan23">too many reads would be lost</tspan><tspan
+             sodipodi:role="line"
+             style="font-size:4.23333px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+             x="81.383102"
+             y="76.822365"
+             id="tspan24">override status to: not_mixed</tspan></text>
+        <path
+           style="fill:none;fill-opacity:1;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-4)"
+           d="M 145.18781,54.642041 V 65.39226 l -26.53046,0.436871"
+           id="path11-9"
+           sodipodi:nodetypes="ccc" />
+        <path
+           style="fill:none;fill-opacity:1;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-4-9)"
+           d="m 164.43573,93.047679 v 4.881175 l -40.83329,0.308893 -0.0176,5.997023"
+           id="path11-9-5"
+           sodipodi:nodetypes="cccc" />
+        <path
+           style="fill:none;fill-opacity:1;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-4-2)"
+           d="m 147.31904,92.951078 v 2.76832 l -73.830459,-0.0751 -0.03002,8.611252"
+           id="path11-9-4"
+           sodipodi:nodetypes="cccc" />
+        <g
+           id="g29"
+           transform="translate(0.92407015)">
+          <g
+             id="g28"
+             transform="translate(0,-0.1998291)">
+            <rect
+               style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:0.276872;stroke-dasharray:none;stroke-opacity:1"
+               id="rect1-9-7-1-7-4-81-7"
+               width="17.128599"
+               height="6.4256124"
+               x="126.08347"
+               y="142.36447"
+               ry="0" />
+            <text
+               xml:space="preserve"
+               style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+               x="134.7811"
+               y="147.09346"
+               id="text1-1-5-1-6-6-8-3"><tspan
+                 sodipodi:role="line"
+                 style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+                 x="134.7811"
+                 y="147.09346"
+                 id="tspan22-6">forward</tspan></text>
+          </g>
+          <g
+             id="g27">
+            <rect
+               style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:0.276872;stroke-dasharray:none;stroke-opacity:1"
+               id="rect1-9-7-1-7-4-81-7-1"
+               width="17.128599"
+               height="6.4256124"
+               x="148.7175"
+               y="142.16464"
+               ry="0" />
+            <text
+               xml:space="preserve"
+               style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+               x="157.23219"
+               y="146.47505"
+               id="text1-1-5-1-6-6-8-3-2"><tspan
+                 sodipodi:role="line"
+                 style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+                 x="157.23219"
+                 y="146.47505"
+                 id="tspan22-6-1">reverse</tspan></text>
+          </g>
+        </g>
+        <g
+           id="g24"
+           transform="translate(3.875404,-19.281879)">
+          <rect
+             style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:0.797347;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9-7-1-7-4-8"
+             width="43.059189"
+             height="21.198616"
+             x="145.84958"
+             y="126.28886"
+             ry="6.1237664" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+             x="166.73807"
+             y="133.8791"
+             id="text1-1-5-1-6-6-0"><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="166.73807"
+               y="133.8791"
+               id="tspan19-5">B: mixed orientation</tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="166.73807"
+               y="140.93466"
+               id="tspan20">swap mate order</tspan></text>
+        </g>
+        <g
+           id="g22"
+           transform="translate(11.611597,-18.813053)">
+          <rect
+             style="fill:#009f7a;fill-opacity:1;stroke:#009f7a;stroke-width:0.797347;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9-7-1-7-4-8-3"
+             width="43.059189"
+             height="21.198616"
+             x="89.381943"
+             y="125.82003"
+             ry="6.1237664" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#080000;fill-opacity:0;stroke:#000000;stroke-width:1.5"
+             x="110.85676"
+             y="133.98605"
+             id="text1-1-5-1-6-6"><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="110.85676"
+               y="133.98605"
+               id="tspan18-0">A: order correct</tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-opacity:1"
+               x="110.85676"
+               y="141.04161"
+               id="tspan19">no need to swap</tspan></text>
+        </g>
+        <g
+           id="g23"
+           transform="translate(30.051681,-23.17251)"
+           style="fill:none;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1">
+          <g
+             id="g25"
+             transform="translate(0,-4.0983601)">
+            <rect
+               style="fill:none;fill-opacity:1;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+               id="rect1-9-7-1-7-4-8-7"
+               width="43.059189"
+               height="21.198616"
+               x="22.359089"
+               y="134.27785"
+               ry="6.1237664" />
+            <text
+               xml:space="preserve"
+               style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#009f7a;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+               x="43.722286"
+               y="142.41908"
+               id="text1-1-5-1-6"><tspan
+                 sodipodi:role="line"
+                 style="font-size:4.23333px;fill:#009f7a;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+                 x="43.722286"
+                 y="142.41908"
+                 id="tspan16-4">reject unresolved or</tspan><tspan
+                 sodipodi:role="line"
+                 style="font-size:4.23333px;fill:#009f7a;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+                 x="43.722286"
+                 y="149.47464"
+                 id="tspan18">conflicting pairs</tspan></text>
+          </g>
+        </g>
+        <g
+           id="g30"
+           transform="translate(30.234615,6.0874873)"
+           style="fill:none;stroke:#009f7a;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1">
+          <rect
+             style="fill:none;fill-opacity:1;stroke:#009f7a;stroke-width:0.451951;stroke-dasharray:none;stroke-opacity:1"
+             id="rect1-9-7-1-7-4-8-7-6"
+             width="43.107239"
+             height="17.300768"
+             x="22.15213"
+             y="136.22678"
+             ry="0.043379586" />
+          <text
+             xml:space="preserve"
+             style="font-size:7.05556px;line-height:1;font-family:Arial;-inkscape-font-specification:Arial;text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#009f7a;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+             x="43.722286"
+             y="142.41908"
+             id="text1-1-5-1-6-3"><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#009f7a;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+               x="43.722286"
+               y="142.41908"
+               id="tspan18-8">saved separately as</tspan><tspan
+               sodipodi:role="line"
+               style="font-size:4.23333px;fill:#009f7a;fill-opacity:1;stroke:none;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1"
+               x="43.722286"
+               y="149.47464"
+               id="tspan29">rejected_X.fastq.gz</tspan></text>
+        </g>
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#009f7a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6)"
+           d="M 171.25458,92.895068 V 104.08242"
+           id="path11-94" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#009f7a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-7)"
+           d="m 73.940364,128.45559 v 11.18735"
+           id="path11-94-0" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#009f7a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-8)"
+           d="M 165.59735,57.768452 V 68.955804"
+           id="path11-94-2" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#009f7a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-0)"
+           d="m 171.25458,128.60427 -33.3151,12.4062"
+           id="path11-94-21"
+           sodipodi:nodetypes="cc" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#26695a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-0-5)"
+           d="M 171.25458,128.60427 160.4204,140.46876"
+           id="path11-94-21-80"
+           sodipodi:nodetypes="cc" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#26695a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-0-4)"
+           d="m 122.52313,128.60427 34.66938,12.4062"
+           id="path11-94-21-8"
+           sodipodi:nodetypes="cc" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#009f7a;stroke-width:0.516468;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-0-2)"
+           d="m 122.52313,128.60427 11.51132,11.99991"
+           id="path11-94-21-3"
+           sodipodi:nodetypes="cc" />
+        <path
+           style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#RoundedArrow-6-0-5)"
+           d="m 36.720237,13.389965 79.221473,0.303531"
+           id="path29"
+           sodipodi:nodetypes="cc" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -12,6 +12,17 @@ before one downstream DADA2 run.
 - [Workflow diagram (A3 PDF)](../../../docs/readsorientationsort/orientation-workflow-A3.pdf) follows each validation check and decision through to the final FASTQs. [Editable Mermaid source](docs/orientation-workflow.mmd)
 - [Detailed workflow (PDF)](../../../docs/readsorientationsort/workflow.pdf) documents each rule with source line references, test coverage, and discrepancies.
 
+<details>
+<summary>Original mixed-orientation sorting sketch</summary>
+
+The sketch labels the sorting branch `> 50%`. The implemented rule is **≥ 50%** of R1 reads with an included hit. The upstream detector controls initial sampling. This module searches both complete mate files.
+
+[![Original sketch showing passthrough, rejected pairs, group A in input order, and group B with mates swapped](docs/mixed_orientation_sorting.png)](docs/mixed_orientation_sorting.svg)
+
+[Editable SVG](docs/mixed_orientation_sorting.svg) · [PNG](docs/mixed_orientation_sorting.png)
+
+</details>
+
 ## Interface
 
 Inputs:
