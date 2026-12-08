@@ -4,6 +4,14 @@ Prepare already-selected mixed-orientation paired-end rRNA reads for the CD
 approach: combine the two forward groups and the matching two reverse groups
 before one downstream DADA2 run.
 
+## Workflow
+
+[![Workflow showing input and hit validation, the R1 coverage decision, all pair-policy outcomes, and final mate order](docs/orientation-workflow.svg)](docs/orientation-workflow.svg)
+
+- [One-page guide (A4 PDF)](../../../docs/readsorientationsort/one-page-guide.pdf) summarizes the R1 coverage threshold, pair policies, and outputs.
+- [Workflow diagram (A3 PDF)](../../../docs/readsorientationsort/orientation-workflow-A3.pdf) follows each validation check and decision through to the final FASTQs. [Editable Mermaid source](docs/orientation-workflow.mmd)
+- [Detailed workflow (PDF)](../../../docs/readsorientationsort/workflow.pdf) documents each rule with source line references, test coverage, and discrepancies.
+
 ## Interface
 
 Inputs:

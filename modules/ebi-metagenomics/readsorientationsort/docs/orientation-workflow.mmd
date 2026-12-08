@@ -1,0 +1,99 @@
+%% READSORIENTATIONSORT — paired-read orientation sorting.
+%% Source revision 65e9576324eec37f8a4fbd705f3d1b2b31317080. NF = main.nf. PY = resources/usr/bin/classify_read_pairs.py.
+flowchart TD
+    accTitle: Paired-read orientation sorting
+    accDescr: Sample and pair decisions, input checks, failure paths and final FASTQ mate order.
+    %% NF 1–9, ENV 3–9, README 198–205
+    runtime["Nextflow runtime<br/>Enable module binaries. Label = process_medium. SeqKit prepares reads with task.cpus. Conda pins Infernal 1.1.5, SeqKit 2.14.0, Python 3.12.<br/>Singularity with falsey ext.singularity_pull_docker_container selects the ORAS image. Other container runs select the Docker image."]:::normal
+    %% NF 11–13, NF 29–30
+    entry["Run this sample?<br/>Two ordered FASTQs (plain or gzip) + meta + GA model. Run if ext.when is null or truthy."]:::normal
+    %% NF 29–30
+    skip["Skip task<br/>Falsey, non-null ext.when → no output tuple."]:::skip
+    %% NF 32–52, PY 240–255
+    opts["Check the real-run settings<br/>Exactly two read paths. Reject single_end == true and truthy ext.args.<br/>Use ext.prefix or meta.id. Require a full match to #91;A-Za-z0-9#93;#91;A-Za-z0-9_.-#93;*.<br/>Allow only both (default) or either. A falsey policy uses both. z_mb defaults to 1000<br/>when null. Require a positive, finite numeric value."]:::normal
+    %% NF 117–134
+    stub["Stub output<br/>Invalid prefix → stop. Otherwise write mixed,<br/>eight empty FASTQs, counts (0 input, 0 kept),<br/>empty audit/tables and two logs. Write to the<br/>final directory directly. Emit tool versions."]:::stub
+    %% NF 55–75
+    prep["Number the pairs and search each mate<br/>SeqKit numbers both FASTQs; search complete R1 then R2; sort by numeric pair number.<br/>SeqKit writes numbered FASTQs, full names and FASTAs. Number from 1 per mate.<br/>--noali --hmmonly --cut_ga -Z z_mb. Workers = max(0, task.cpus − 1).<br/>Merge both tblouts with LC_ALL=C sort -S 64M -T tmp -t / -k1,1n."]:::stage
+    %% NF 36–69
+    setupstop["Stop on setup or I/O failure<br/>Invalid settings or missing inputs. Existing final<br/>directory or failure to create a fresh .partial.<br/>Bad FASTQ lengths, corrupt gzip, search or I/O<br/>errors stop the task (set -euo pipefail)."]:::stop
+    %% NF 74–75, PY 240–255
+    cli["Open the classifier inputs<br/>Require --sample, --r1-names, --r2-names, --hits and --outdir (existing directory).<br/>Python checks the prefix again. --pair-policy accepts both (default) or either."]:::normal
+    %% PY 240–255
+    clierror["Stop on a helper error<br/>Bad arguments or sample prefix → exit 2.<br/>OSError or ValueError during classification → exit 1."]:::stop
+    %% PY 34–79
+    hits["Call each mate against the model strands<br/>Skip blank lines and lines beginning with #. Validate every other row, including ?.<br/>Only ! hits compete. Take the maximum bit score per mate and strand across models.<br/>No included score → no_hit. One strand → its sign. Two → higher score. Equal best → tie.<br/>tblout columns (1-based)    target 1    ·    strand 10    ·    bit score 15    ·    inclusion 17"]:::stage
+    %% PY 34–54
+    badrow["Stop on an invalid hit row<br/>Require ≥17 fields, strand +/−, inclusion !/?,<br/>finite numeric score and target matching<br/>#91;1-9#93;#91;0-9#93;*/#91;12#93;. Pair numbers may repeat<br/>or skip but cannot decrease."]:::stop
+    %% PY 101–112, PY 134–138
+    coverage["Measure R1 support<br/>100 × R1 records with ≥1 included hit / all R1 name-list records.<br/>Ties count once. R2 adds nothing. Set bypass if the unrounded value is below 50%."]:::stage
+    %% PY 134–138
+    empty["Stop if R1 is empty<br/>Zero denominator → fail before division."]:::stop
+    %% PY 15–30, PY 145–208
+    paircheck["Validate every pair on both branches<br/>Reread hits alongside both name lists in input order. Require matching lengths,<br/>exact “number/mate ” prefixes, and equal nonempty first header tokens after<br/>stripping a matching /1 or /2. A missing hit group gives no_hit on both mates.<br/>Repeated original IDs are valid. The audit distinguishes them by pair number."]:::normal
+    %% PY 163–178, PY 206–208
+    badpair["Invalid pair → stop<br/>Fail a missing mate, bad number/ID, wrong<br/>suffix, or a recognized second CASAVA field<br/>(^#91;12#93;:#91;YN#93;:) with the wrong mate. Fail any<br/>hit target left beyond the last input pair."]:::stop
+    %% PY 134–138
+    threshold{"Is R1 hit coverage below 50%?<br/>Use the unrounded value. Exactly 50% enters sorting."}:::gate
+    %% PY 186–204
+    passthrough["Pass through all pairs<br/>Group = passthrough for every pair.<br/>Reason = insufficient_hits. Keep the<br/>observed calls in the audit. A, B and<br/>rejected counts are all zero."]:::pass
+    %% NF 77–88
+    gziptest{"Mate passes gzip -t?"}:::gate
+    %% NF 77–88
+    copy["Copy gzip bytes"]:::pass
+    %% NF 77–88
+    compress["gzip -c input"]:::pass
+    %% NF 77–88
+    original["Emit original mates<br/>original_1.fastq.gz ← input R1<br/>original_2.fastq.gz ← input R2<br/>Preserve original order, full headers,<br/>sequences and qualities. Group FASTQ<br/>channels emit nothing for this sample.<br/>not_mixed  •  action = passthrough"]:::pass
+    %% PY 83–97, PY 186–204
+    policy["Choose a group for each pair<br/>Read cells as group / audit reason.<br/>Either mate is tie → both: rejected / tied_orientation #124; either: rejected / tied_orientation<br/>(+, −) → both: A / both_mates #124; either: A / both_mates<br/>(−, +) → both: B / both_mates #124; either: B / both_mates<br/>(no_hit, no_hit) → both: rejected / no_hits #124; either: rejected / no_hits<br/>(+,+) or (−,−) → both: rejected / same_strand_conflict #124; either: rejected / same_strand_conflict<br/>(+, no_hit) or (no_hit, −) → both: rejected / one_mate_no_hit #124; either: A / one_mate_inferred<br/>(−, no_hit) or (no_hit, +) → both: rejected / one_mate_no_hit #124; either: B / one_mate_inferred"]:::sort
+    %% PY 210–213
+    kept{"Any A or B pair retained?"}:::gate
+    %% PY 210–213
+    nokeep["Stop if A + B = 0<br/>No usable pairs retained → task fails."]:::stop
+    %% NF 90–109
+    sorted["Extract in input order, then concatenate A followed by B<br/>Forward /1 · A · R1 → read1fw · B · R2 → read2fw · forward_1<br/>Reverse /2 · A · R2 → read2rv · B · R1 → read1rv · reverse_2<br/>Rejected · R1 → rejected_1 · R2 → rejected_2 · separate mates<br/>SeqKit grep/replace (-j 1) selects A.ids, B.ids or rejected.ids. Write all six files, even empty groups.<br/>Recompress combined streams with gzip -n. Keep sequences, qualities and rejected headers.<br/>Retained headers normally become @ID/1 or @ID/2 (drop descriptions). Leading whitespace<br/>can defeat that rewrite. Status = mixed, action = sorted, override_reason = none."]:::sort
+    %% NF 15–27, NF 111–114, PY 215–234
+    finish["Finalize and emit the task outputs<br/>Compress both search tables, remove tmp/ and the three group ID lists, then rename P.orientation.partial → P.orientation.<br/>Emit reads #91;meta, mate1, mate2#93;, classification from classification.txt, one summary TSV, a gzipped audit, 2 tables (.tbl.gz) and 2 logs.<br/>Audit pair number, original headers, observed calls, group and reason. output_id is set only for A/B. Retained = A + B + passthrough.<br/>Summary percentages use 3 decimals. Initial status = mixed. Emit Infernal, Python and SeqKit versions to the versions topic."]:::complete
+    %% README 206–228
+    caller["Calling pipeline<br/>Send detector-mixed samples here. Use the returned status, reshape reads to #91;meta, #91;R1, R2#93;#93;, and preserve detector calls for other samples."]:::normal
+
+    entry -.->|ext.when falsey and non-null| skip
+    entry -->|Enabled, normal run| opts
+    entry -.->|Enabled, -stub-run| stub
+    opts --> prep
+    opts -.->|Invalid option| setupstop
+    stub -.->|Invalid stub prefix| setupstop
+    prep -.->|Setup, parsing or command failure| setupstop
+    prep --> cli
+    cli -.->|Usage or I/O error| clierror
+    cli --> hits
+    hits -.->|Malformed hit| badrow
+    hits --> coverage
+    coverage -.->|Empty R1| empty
+    coverage --> paircheck
+    paircheck -.->|Invalid pairing or target| badpair
+    paircheck --> threshold
+    threshold -->|Below 50%| passthrough
+    threshold -->|50% or higher| policy
+    passthrough --> gziptest
+    gziptest -->|Yes| copy
+    gziptest -->|No| compress
+    copy --> original
+    compress --> original
+    policy --> kept
+    kept -.->|No| nokeep
+    kept -->|Yes| sorted
+    original --> finish
+    finish --> caller
+    sorted --> finish
+    runtime --> entry
+    classDef normal fill:#FFFFFF,stroke:#91AEAA,color:#18333D
+    classDef stage fill:#F2F8F6,stroke:#97B9B2,color:#18333D
+    classDef skip fill:#F5F4F1,stroke:#BBB9AF,color:#18333D
+    classDef stub fill:#F3F4F7,stroke:#ACB5C5,color:#18333D
+    classDef stop fill:#FDF1EB,stroke:#D6A294,color:#18333D
+    classDef pass fill:#EDF7F3,stroke:#79AB99,color:#18333D
+    classDef sort fill:#EFF5F8,stroke:#91AFBF,color:#18333D
+    classDef gate fill:#FCF5E8,stroke:#C8A160,color:#18333D
+    classDef complete fill:#E8F1EF,stroke:#78A49D,color:#18333D
