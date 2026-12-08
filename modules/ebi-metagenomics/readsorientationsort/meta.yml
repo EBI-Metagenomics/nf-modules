@@ -8,212 +8,214 @@ description: Sort already-selected mixed-orientation paired-end rRNA reads with 
   Ties and same-strand conflicts are excluded. Sequences and quality strings are preserved; original identifiers are preserved; output mate suffixes are normalized and original headers are retained in the audit TSV. Use task.ext.pair_policy
   and task.ext.z_mb. Below 50% of R1 reads with an accepted hit, override status to not_mixed with reason insufficient_hits and pass all original mates through. Exactly 50% passes. No samplesheet is generated. Empty input or zero retained pairs at adequate coverage fails.
 keywords:
-- amplicon
-- orientation
-- paired-end
-- cmsearch
-- rfam
+  - amplicon
+  - orientation
+  - paired-end
+  - cmsearch
+  - rfam
 tools:
-- infernal:
-    description: Infernal RNA homology search tools.
-    homepage: http://eddylab.org/infernal/
-    documentation: http://eddylab.org/infernal/Userguide.pdf
-    tool_dev_url: https://github.com/EddyRivasLab/infernal
-    doi: 10.1093/bioinformatics/btt509
-    licence:
-    - BSD-3-Clause
-    identifier: biotools:infernal
-- seqkit:
-    description: Convert complete FASTQs and extract groups in matching pair order.
-    homepage: https://bioinf.shenwei.me/seqkit/
-    documentation: https://bioinf.shenwei.me/seqkit/usage/
-    tool_dev_url: https://github.com/shenwei356/seqkit
-    licence:
-    - MIT
-- python:
-    description: Interpret sorted cmsearch hits and audit pair decisions.
-    homepage: https://www.python.org/
-    documentation: https://docs.python.org/3/
-    licence:
-    - Python-2.0
+  - infernal:
+      description: Infernal RNA homology search tools.
+      homepage: http://eddylab.org/infernal/
+      documentation: http://eddylab.org/infernal/Userguide.pdf
+      tool_dev_url: https://github.com/EddyRivasLab/infernal
+      doi: 10.1093/bioinformatics/btt509
+      licence:
+        - BSD-3-Clause
+      identifier: biotools:infernal
+  - seqkit:
+      description: Convert complete FASTQs and extract groups in matching pair order.
+      homepage: https://bioinf.shenwei.me/seqkit/
+      documentation: https://bioinf.shenwei.me/seqkit/usage/
+      tool_dev_url: https://github.com/shenwei356/seqkit
+      licence:
+        - MIT
+  - python:
+      description: Interpret sorted cmsearch hits and audit pair decisions.
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/3/
+      licence:
+        - Python-2.0
 input:
-- - meta:
-      type: map
-      description: Sample metadata, for example [id:'sample1', single_end:false].
-  - reads:
+  - - meta:
+        type: map
+        description: Sample metadata, for example [id:'sample1', single_end:false].
+    - reads:
+        type: file
+        description: Exactly two synchronized raw FASTQs in [R1, R2] order, plain or gzip. Paired-end only.
+        pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
+        ontologies: []
+  - covariance_model:
       type: file
-      description: Exactly two synchronized raw FASTQs in [R1, R2] order, plain or gzip. Paired-end only.
-      pattern: '*.{fastq,fq,fastq.gz,fq.gz}'
+      description: rRNA model database with gathering cutoffs, for example the pipeline ribo.cm.
+      pattern: "*.cm"
       ontologies: []
-- covariance_model:
-    type: file
-    description: rRNA model database with gathering cutoffs, for example the pipeline ribo.cm.
-    pattern: '*.cm'
-    ontologies: []
 output:
   classification:
-  - - meta:
-        type: map
-        description: Sample metadata.
-    - classification:
-        type: string
-        description: Effective status; not_mixed below 50 percent R1 accepted-hit coverage, otherwise the initial mixed status.
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - classification:
+          type: string
+          description: Effective status; not_mixed below 50 percent R1 accepted-hit coverage, otherwise the initial mixed status.
   reads:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - forward:
-        type: file
-        description: 'Sorted forward FASTQ, or all original R1 reads in passthrough mode. Tuple order is [meta, output_R1, output_R2].'
-        pattern: '*.{forward_1,original_1}.fastq.gz'
-        ontologies: []
-    - reverse:
-        type: file
-        description: 'Sorted reverse FASTQ, or all original R2 reads in passthrough mode, in matching pair order.'
-        pattern: '*.{reverse_2,original_2}.fastq.gz'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - forward:
+          type: file
+          description: "Sorted forward FASTQ, or all original R1 reads in passthrough mode. Tuple order is [meta, output_R1, output_R2]."
+          pattern: "*.{forward_1,original_1}.fastq.gz"
+          ontologies: []
+      - reverse:
+          type: file
+          description: "Sorted reverse FASTQ, or all original R2 reads in passthrough mode, in matching pair order."
+          pattern: "*.{reverse_2,original_2}.fastq.gz"
+          ontologies: []
   a_reads:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - read1fw:
-        type: file
-        description: Original R1 from group A, forward. Not emitted in passthrough mode.
-        pattern: '*.read1fw.fastq.gz'
-        ontologies: []
-    - read2rv:
-        type: file
-        description: Matching original R2 from group A, reverse. Not emitted in passthrough mode.
-        pattern: '*.read2rv.fastq.gz'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - read1fw:
+          type: file
+          description: Original R1 from group A, forward. Not emitted in passthrough mode.
+          pattern: "*.read1fw.fastq.gz"
+          ontologies: []
+      - read2rv:
+          type: file
+          description: Matching original R2 from group A, reverse. Not emitted in passthrough mode.
+          pattern: "*.read2rv.fastq.gz"
+          ontologies: []
   b_reads:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - read2fw:
-        type: file
-        description: Original R2 from group B, forward; now mate 1. Not emitted in passthrough mode.
-        pattern: '*.read2fw.fastq.gz'
-        ontologies: []
-    - read1rv:
-        type: file
-        description: Matching original R1 from group B, reverse; now mate 2. Not emitted in passthrough mode.
-        pattern: '*.read1rv.fastq.gz'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - read2fw:
+          type: file
+          description: Original R2 from group B, forward; now mate 1. Not emitted in passthrough mode.
+          pattern: "*.read2fw.fastq.gz"
+          ontologies: []
+      - read1rv:
+          type: file
+          description: Matching original R1 from group B, reverse; now mate 2. Not emitted in passthrough mode.
+          pattern: "*.read1rv.fastq.gz"
+          ontologies: []
   rejected_reads:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - rejected_r1:
-        type: file
-        description: Rejected original R1 records with original headers. Not emitted in passthrough mode.
-        pattern: '*.rejected_1.fastq.gz'
-        ontologies: []
-    - rejected_r2:
-        type: file
-        description: Matching rejected original R2 records with original headers. Not emitted in passthrough mode.
-        pattern: '*.rejected_2.fastq.gz'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - rejected_r1:
+          type: file
+          description: Rejected original R1 records with original headers. Not emitted in passthrough mode.
+          pattern: "*.rejected_1.fastq.gz"
+          ontologies: []
+      - rejected_r2:
+          type: file
+          description: Matching rejected original R2 records with original headers. Not emitted in passthrough mode.
+          pattern: "*.rejected_2.fastq.gz"
+          ontologies: []
   tsv:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - summary:
-        type: file
-        description: One-row TSV with sample, pair_policy, input_pairs, A_pairs, B_pairs, retained_pairs, rejected_pairs,
-          both_mates, one_mate_inferred, tied_orientation, no_hits, same_strand_conflict, one_mate_no_hit,
-          retained_pct, forward_file, reverse_file, initial_classification, classification, action, override_reason, r1_reads, r1_reads_with_hits, r1_hit_pct and passthrough_pairs.
-        pattern: '*.orientation_sort.tsv'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - summary:
+          type: file
+          description:
+            One-row TSV with sample, pair_policy, input_pairs, A_pairs, B_pairs, retained_pairs, rejected_pairs,
+            both_mates, one_mate_inferred, tied_orientation, no_hits, same_strand_conflict, one_mate_no_hit,
+            retained_pct, forward_file, reverse_file, initial_classification, classification, action, override_reason, r1_reads, r1_reads_with_hits, r1_hit_pct and passthrough_pairs.
+          pattern: "*.orientation_sort.tsv"
+          ontologies: []
   decisions:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - decisions:
-        type: file
-        description: Gzipped TSV mapping input pair numbers and both original headers to preserved output IDs, mate orientation
-          calls, groups and reasons. Passthrough rows preserve full headers and have an empty output_id.
-        pattern: '*.pair_decisions.tsv.gz'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - decisions:
+          type: file
+          description:
+            Gzipped TSV mapping input pair numbers and both original headers to preserved output IDs, mate orientation
+            calls, groups and reasons. Passthrough rows preserve full headers and have an empty output_id.
+          pattern: "*.pair_decisions.tsv.gz"
+          ontologies: []
   cmsearch_tbl:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - tables:
-        type: file
-        description: Two gzipped cmsearch tables, one per complete mate FASTA. Target NUMBER/1 or NUMBER/2
-          refers to the global input pair number and original mate.
-        pattern: '*.tbl.gz'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - tables:
+          type: file
+          description: Two gzipped cmsearch tables, one per complete mate FASTA. Target NUMBER/1 or NUMBER/2
+            refers to the global input pair number and original mate.
+          pattern: "*.tbl.gz"
+          ontologies: []
   logs:
-  - - meta:
-        type: map
-        description: Sample metadata, for example [id:'sample1', single_end:false].
-    - logs:
-        type: file
-        description: 'Two cmsearch logs, one per mate; exact commands are recorded in Nextflow .command.sh.'
-        pattern: '*.log'
-        ontologies: []
+    - - meta:
+          type: map
+          description: Sample metadata, for example [id:'sample1', single_end:false].
+      - logs:
+          type: file
+          description: "Two cmsearch logs, one per mate; exact commands are recorded in Nextflow .command.sh."
+          pattern: "*.log"
+          ontologies: []
   versions_infernal:
-  - - ${task.process}:
-        type: string
-        description: The process name.
-    - infernal:
-        type: string
-        description: The tool name.
-    - cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//':
-        type: eval
-        description: Expression used to obtain the version.
+    - - ${task.process}:
+          type: string
+          description: The process name.
+      - infernal:
+          type: string
+          description: The tool name.
+      - cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//':
+          type: eval
+          description: Expression used to obtain the version.
   versions_python:
-  - - ${task.process}:
-        type: string
-        description: The process name.
-    - python:
-        type: string
-        description: The tool name.
-    - python --version | sed 's/Python //g':
-        type: eval
-        description: Expression used to obtain the version.
+    - - ${task.process}:
+          type: string
+          description: The process name.
+      - python:
+          type: string
+          description: The tool name.
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: Expression used to obtain the version.
   versions_seqkit:
-  - - ${task.process}:
-        type: string
-        description: The process name.
-    - seqkit:
-        type: string
-        description: The tool name.
-    - seqkit version | sed 's/seqkit v//':
-        type: eval
-        description: Expression used to obtain the version.
+    - - ${task.process}:
+          type: string
+          description: The process name.
+      - seqkit:
+          type: string
+          description: The tool name.
+      - seqkit version | sed 's/seqkit v//':
+          type: eval
+          description: Expression used to obtain the version.
 topics:
   versions:
-  - - ${task.process}:
-        type: string
-        description: The process name.
-    - infernal:
-        type: string
-        description: The tool name.
-    - cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//':
-        type: eval
-        description: Expression used to obtain the version.
-  - - ${task.process}:
-        type: string
-        description: The process name.
-    - python:
-        type: string
-        description: The tool name.
-    - python --version | sed 's/Python //g':
-        type: eval
-        description: Expression used to obtain the version.
-  - - ${task.process}:
-        type: string
-        description: The process name.
-    - seqkit:
-        type: string
-        description: The tool name.
-    - seqkit version | sed 's/seqkit v//':
-        type: eval
-        description: Expression used to obtain the version.
+    - - ${task.process}:
+          type: string
+          description: The process name.
+      - infernal:
+          type: string
+          description: The tool name.
+      - cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//':
+          type: eval
+          description: Expression used to obtain the version.
+    - - ${task.process}:
+          type: string
+          description: The process name.
+      - python:
+          type: string
+          description: The tool name.
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: Expression used to obtain the version.
+    - - ${task.process}:
+          type: string
+          description: The process name.
+      - seqkit:
+          type: string
+          description: The tool name.
+      - seqkit version | sed 's/seqkit v//':
+          type: eval
+          description: Expression used to obtain the version.
 authors:
-- Ingrida Olendraite
+  - Ingrida Olendraite
 maintainers:
-- Ingrida Olendraite
+  - Ingrida Olendraite

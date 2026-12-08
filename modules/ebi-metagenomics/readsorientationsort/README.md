@@ -32,17 +32,17 @@ Inputs:
 
 Outputs:
 
-| Channel | Tuple |
-| --- | --- |
-| reads | `[meta, output_R1, output_R2]`: sorted or original mates, according to status |
-| classification | `[meta, classification]`: effective `mixed` or `not_mixed` status |
-| a_reads | `[meta, read1fw, read2rv]` |
-| b_reads | `[meta, read2fw, read1rv]` |
-| rejected_reads | `[meta, rejected_original_R1, rejected_original_R2]` |
-| tsv | `[meta, summary]` |
-| decisions | `[meta, gzipped_pair_audit]` |
-| cmsearch_tbl | `[meta, list_of_two_gzipped_mate_tables]` |
-| logs | `[meta, list_of_two_cmsearch_logs]` |
+| Channel        | Tuple                                                                         |
+| -------------- | ----------------------------------------------------------------------------- |
+| reads          | `[meta, output_R1, output_R2]`: sorted or original mates, according to status |
+| classification | `[meta, classification]`: effective `mixed` or `not_mixed` status             |
+| a_reads        | `[meta, read1fw, read2rv]`                                                    |
+| b_reads        | `[meta, read2fw, read1rv]`                                                    |
+| rejected_reads | `[meta, rejected_original_R1, rejected_original_R2]`                          |
+| tsv            | `[meta, summary]`                                                             |
+| decisions      | `[meta, gzipped_pair_audit]`                                                  |
+| cmsearch_tbl   | `[meta, list_of_two_gzipped_mate_tables]`                                     |
+| logs           | `[meta, list_of_two_cmsearch_logs]`                                           |
 
 Infernal, SeqKit and Python versions are emitted to the versions topic and named
 version outputs. The existing Infernal/SeqKit/Python container and Conda
@@ -110,10 +110,6 @@ for extraction. Temporary FASTQs, FASTAs and sorted tables need disk space and
 are removed on success. The two compressed cmsearch tables and per-mate logs
 are retained; Nextflow's `.command.sh` records the executed commands.
 
-
-
-
-
 ### Original files and cmsearch orientation calls
 
 - R1 means a read from the original `reads_1.fastq` file.
@@ -122,7 +118,7 @@ are retained; Nextflow's `.command.sh` records the executed commands.
 
 A cmsearch hit is a match between a read and a model in the supplied
 database. Only hits marked `!` (passing the inclusion threshold) are accepted.
-For each read, compare the highest accepted score on each strand across models. 
+For each read, compare the highest accepted score on each strand across models.
 The winning strand determines the orientation call:
 `+` means forward and `-` means reverse relative to the model.
 Equal best scores on opposite strands remain unresolved.
@@ -148,21 +144,18 @@ Group A has the mate orientation expected downstream; group B has the
 opposite mate orientation and requires swapping output destinations.
 A mixed-orientation sample contains both types of pairs.
 
-| Group | Original mate | cmsearch call | Intermediate FASTQ | Final FASTQ |
-| --- | --- | --- | --- | --- |
-| A | R1 | `+` | `read1fw.fastq.gz` | `forward_1.fastq.gz` |
-| A | R2 | `-` | `read2rv.fastq.gz` | `reverse_2.fastq.gz` |
-| B | R1 | `-` | `read1rv.fastq.gz` | `reverse_2.fastq.gz` |
-| B | R2 | `+` | `read2fw.fastq.gz` | `forward_1.fastq.gz` |
+| Group | Original mate | cmsearch call | Intermediate FASTQ | Final FASTQ          |
+| ----- | ------------- | ------------- | ------------------ | -------------------- |
+| A     | R1            | `+`           | `read1fw.fastq.gz` | `forward_1.fastq.gz` |
+| A     | R2            | `-`           | `read2rv.fastq.gz` | `reverse_2.fastq.gz` |
+| B     | R1            | `-`           | `read1rv.fastq.gz` | `reverse_2.fastq.gz` |
+| B     | R2            | `+`           | `read2fw.fastq.gz` | `forward_1.fastq.gz` |
 
 Filenames omit the sample prefix. Final forward and reverse files both
 concatenate group A followed by group B, preserving matching pair order.
 
 Swapping changes only each mate's output destination: sequences are
 not reverse-complemented, and quality strings remain unchanged.
-
-
-
 
 ### Pair retention and sequence preservation
 
@@ -185,7 +178,6 @@ Rejected reads retain their original headers and remain paired in
 separate FASTQs. Empty input, or zero retained pairs after the coverage check passes, fails the process.
 The tests check final pair order, counts, gzip integrity and exact preservation
 of sequences and qualities. No reads are reverse-complemented.
-
 
 ### Read identifiers
 
@@ -281,9 +273,8 @@ call combinations, best scores across models, inclusion flags, ties, malformed
 hits, pairing checks, duplicate identifiers, empty input and R1-only coverage. Run them with:
 
 ```bash
-PYTHONPATH="$PWD/modules/ebi-metagenomics/readsorientationsort/resources/usr/bin" python3 -m unittest discover -s modules/ebi-metagenomics/readsorientationsort/tests -p 'test_*.py' -v
+python3 -m unittest discover -s modules/ebi-metagenomics/readsorientationsort/tests -p 'test_*.py' -v
 ```
-
 
 References:
 

@@ -11,9 +11,10 @@ from contextlib import ExitStack
 from itertools import groupby, zip_longest
 from pathlib import Path
 
+
 # Extracts the original read ID without /1 or /2 and checks that any mate label matches its input file.
 def read_name(header, mate):
-    #Extract the shared read ID for pairing checks and verify any R1/R2 label.
+    # Extract the shared read ID for pairing checks and verify any R1/R2 label.
     fields = header.split()
     if not fields:
         raise ValueError("Empty original read header")
@@ -39,7 +40,11 @@ def hit_rows(handle):
             continue
         fields = line.split()
         # tblout: target=0, strand=9, score=14, inclusion=16.
-        if len(fields) < 17 or fields[9] not in {"+", "-"} or fields[16] not in {"!", "?"}:
+        if (
+            len(fields) < 17
+            or fields[9] not in {"+", "-"}
+            or fields[16] not in {"!", "?"}
+        ):
             raise ValueError(f"Malformed cmsearch row: {line.rstrip()}")
         target = re.fullmatch(r"([1-9][0-9]*)/([12])", fields[0])
         if not target:
@@ -56,7 +61,7 @@ def hit_rows(handle):
 
 # Uses only accepted (!) hits to determine the orientation of each mate in a pair.
 def pair_calls(handle):
-    #Keep only four best included scores at a time, one per mate and strand.
+    # Keep only four best included scores at a time, one per mate and strand.
     for number, rows in groupby(hit_rows(handle), key=lambda row: row[0]):
         best = {}
         for _, mate, strand, score, inclusion in rows:
@@ -66,6 +71,7 @@ def pair_calls(handle):
         first = orientation_call(best.get((1, "+")), best.get((1, "-")))
         second = orientation_call(best.get((2, "+")), best.get((2, "-")))
         yield number, first, second
+
 
 # Compares the best scores on the two model strands and returns the stronger strand, a tie or no hit.
 def orientation_call(plus, minus):
@@ -112,8 +118,6 @@ def hit_coverage(args):
     return r1_reads, r1_reads_with_hits
 
 
-
-
 # Checks that input mates match, classifies every pair and writes group lists, the audit and summary counts.
 def classify(args):
     """Check matching input headers and write group IDs, decisions and counts.
@@ -136,28 +140,58 @@ def classify(args):
         raise ValueError("R1 input is empty")
     r1_hit_pct = 100 * r1_reads_with_hits / r1_reads
     bypass = r1_hit_pct < 50  # Strictly below 50%; no rounding.
-    counts = Counter(dict.fromkeys((
-        "input_pairs", "A_pairs", "B_pairs", "retained_pairs", "rejected_pairs", "passthrough_pairs",
-        "both_mates", "one_mate_inferred", "tied_orientation", "no_hits",
-        "same_strand_conflict", "one_mate_no_hit"), 0))
+    counts = Counter(
+        dict.fromkeys(
+            (
+                "input_pairs",
+                "A_pairs",
+                "B_pairs",
+                "retained_pairs",
+                "rejected_pairs",
+                "passthrough_pairs",
+                "both_mates",
+                "one_mate_inferred",
+                "tied_orientation",
+                "no_hits",
+                "same_strand_conflict",
+                "one_mate_no_hit",
+            ),
+            0,
+        )
+    )
 
     # Keep the files open while processing; close them automatically afterwards.
     with ExitStack() as stack:
         # Open the two header lists and get the first pair with cmsearch results.
-        names = [stack.enter_context(path.open()) for path in (args.r1_names, args.r2_names)]
+        names = [
+            stack.enter_context(path.open()) for path in (args.r1_names, args.r2_names)
+        ]
         calls = pair_calls(stack.enter_context(args.hits.open()))
         hit = next(calls, None)
 
         # Create pair-number lists that SeqKit will use to extract each group.
-        groups = {group: stack.enter_context((args.outdir / f"{group}.ids").open("w"))
-                  for group in ("A", "B", "rejected")}
-        
+        groups = {
+            group: stack.enter_context((args.outdir / f"{group}.ids").open("w"))
+            for group in ("A", "B", "rejected")
+        }
 
         # Create the audit table linking original headers to each decision.
         audit_file = args.outdir / f"{args.sample}.pair_decisions.tsv.gz"
-        audit = csv.writer(stack.enter_context(gzip.open(audit_file, "wt")), delimiter="\t")
-        audit.writerow(["pair_number", "output_id", "original_r1_header", "original_r2_header",
-                        "r1_orientation", "r2_orientation", "group", "reason"])
+        audit = csv.writer(
+            stack.enter_context(gzip.open(audit_file, "wt")), delimiter="\t"
+        )
+        audit.writerow(
+            [
+                "pair_number",
+                "output_id",
+                "original_r1_header",
+                "original_r2_header",
+                "r1_orientation",
+                "r2_orientation",
+                "group",
+                "reason",
+            ]
+        )
 
         # Read corresponding R1 and R2 headers together, in input order.
         for number, pair in enumerate(zip_longest(*names), 1):
@@ -192,10 +226,18 @@ def classify(args):
             # Save the pair number for extraction and its explanation for auditing.
             if not bypass:
                 groups[group].write(f"{number}\n")
-            audit.writerow([
-                number, name if group in ("A", "B") else "",
-                "@" + headers[0], "@" + headers[1],
-                first, second, group, reason])
+            audit.writerow(
+                [
+                    number,
+                    name if group in ("A", "B") else "",
+                    "@" + headers[0],
+                    "@" + headers[1],
+                    first,
+                    second,
+                    group,
+                    reason,
+                ]
+            )
 
             # Update counts for this pair, its group and its decision reason.
             counts["input_pairs"] += 1
@@ -208,7 +250,9 @@ def classify(args):
             raise ValueError(f"cmsearch target exceeds input pair count: {hit[0]}")
 
     # Stop if neither retained group contains any pairs.
-    counts["retained_pairs"] = counts["A_pairs"] + counts["B_pairs"] + counts["passthrough_pairs"]
+    counts["retained_pairs"] = (
+        counts["A_pairs"] + counts["B_pairs"] + counts["passthrough_pairs"]
+    )
     if not counts["retained_pairs"]:
         raise ValueError("No usable pairs retained")
 
@@ -218,25 +262,35 @@ def classify(args):
     prefix = "original" if bypass else "forward"
     reverse_prefix = "original" if bypass else "reverse"
     (args.outdir / "classification.txt").write_text(classification + "\n")
-    summary = {"sample": args.sample, "pair_policy": args.pair_policy, **counts,
-               "initial_classification": "mixed", "classification": classification,
-               "action": action, "override_reason": "insufficient_hits" if bypass else "none",
-               "r1_reads": r1_reads, "r1_reads_with_hits": r1_reads_with_hits,
-               "r1_hit_pct": f"{r1_hit_pct:.3f}",
-        "retained_pct": (f"{100 * counts['retained_pairs'] / counts['input_pairs']:.3f}"),
+    summary = {
+        "sample": args.sample,
+        "pair_policy": args.pair_policy,
+        **counts,
+        "initial_classification": "mixed",
+        "classification": classification,
+        "action": action,
+        "override_reason": "insufficient_hits" if bypass else "none",
+        "r1_reads": r1_reads,
+        "r1_reads_with_hits": r1_reads_with_hits,
+        "r1_hit_pct": f"{r1_hit_pct:.3f}",
+        "retained_pct": (
+            f"{100 * counts['retained_pairs'] / counts['input_pairs']:.3f}"
+        ),
         "forward_file": f"{args.sample}.{prefix}_1.fastq.gz",
-        "reverse_file": f"{args.sample}.{reverse_prefix}_2.fastq.gz"}
+        "reverse_file": f"{args.sample}.{reverse_prefix}_2.fastq.gz",
+    }
 
     # Write the column names and one summary row.
     with (args.outdir / f"{args.sample}.orientation_sort.tsv").open("w") as handle:
-        writer = csv.DictWriter(handle, fieldnames=summary, delimiter="\t", lineterminator="\n")
+        writer = csv.DictWriter(
+            handle, fieldnames=summary, delimiter="\t", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerow(summary)
 
 
-
 ####################################################################
-# Main part: 
+# Main part:
 def main():
     """Parse the module's inputs and report validation failures."""
     parser = argparse.ArgumentParser(description=__doc__)

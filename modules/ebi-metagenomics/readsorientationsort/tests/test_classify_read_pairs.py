@@ -1,14 +1,25 @@
 """Unit tests for orientation decisions and original-identifier handling."""
+
 import csv
 import gzip
 import io
 import itertools
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from classify_read_pairs import classify, choose_pair, pair_calls, read_name, hit_coverage
+script_dir = Path(__file__).resolve().parents[1] / "resources" / "usr" / "bin"
+sys.path.insert(0, str(script_dir))
+
+from classify_read_pairs import (  # noqa: E402
+    choose_pair,
+    classify,
+    hit_coverage,
+    pair_calls,
+    read_name,
+)
 
 
 def hit(number=1, mate=1, strand="+", score=20, inclusion="!"):
@@ -25,7 +36,9 @@ class DecisionTests(unittest.TestCase):
             ("-", "no_hit"): ("B", "one_mate_inferred"),
             ("no_hit", "+"): ("B", "one_mate_inferred"),
         }
-        for policy, first, second in itertools.product(("both", "either"), ("+", "-", "tie", "no_hit"), ("+", "-", "tie", "no_hit")):
+        for policy, first, second in itertools.product(
+            ("both", "either"), ("+", "-", "tie", "no_hit"), ("+", "-", "tie", "no_hit")
+        ):
             with self.subTest(policy=policy, first=first, second=second):
                 result = choose_pair(first, second, policy)
                 if "tie" in (first, second):
@@ -39,16 +52,40 @@ class DecisionTests(unittest.TestCase):
                     self.assertEqual(result, expected[first, second])
 
     def test_maximum_across_models_and_inclusion(self):
-        rows = hit(score=30) + hit(strand="-", score=40) + hit(score=50, inclusion="?") + hit(mate=2, score=60)
+        rows = (
+            hit(score=30)
+            + hit(strand="-", score=40)
+            + hit(score=50, inclusion="?")
+            + hit(mate=2, score=60)
+        )
         self.assertEqual(list(pair_calls(io.StringIO(rows))), [(1, "-", "+")])
 
     def test_ties_negative_scores_and_no_hits(self):
-        rows = hit(score=-4) + hit(strand="-", score=-4) + hit(mate=2, inclusion="?") + hit(number=4, score=-3)
-        self.assertEqual(list(pair_calls(io.StringIO(rows))), [(1, "tie", "no_hit"), (4, "+", "no_hit")])
+        rows = (
+            hit(score=-4)
+            + hit(strand="-", score=-4)
+            + hit(mate=2, inclusion="?")
+            + hit(number=4, score=-3)
+        )
+        self.assertEqual(
+            list(pair_calls(io.StringIO(rows))),
+            [(1, "tie", "no_hit"), (4, "+", "no_hit")],
+        )
         self.assertEqual(list(pair_calls(io.StringIO("# comment\n\n"))), [])
 
     def test_malformed_hits_fail(self):
-        rows = ["short row\n", hit(strand="?"), hit(inclusion="x"), hit(score="nan"), hit(score="inf"), hit(score="bad"), hit(number=0), hit(mate=3), hit().replace("1/1", "read1"), hit(2) + hit(1)]
+        rows = [
+            "short row\n",
+            hit(strand="?"),
+            hit(inclusion="x"),
+            hit(score="nan"),
+            hit(score="inf"),
+            hit(score="bad"),
+            hit(number=0),
+            hit(mate=3),
+            hit().replace("1/1", "read1"),
+            hit(2) + hit(1),
+        ]
         for row in rows:
             with self.subTest(row=row), self.assertRaises(ValueError):
                 list(pair_calls(io.StringIO(row)))
@@ -66,11 +103,23 @@ class ClassificationTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.args = SimpleNamespace(sample="test", pair_policy="both", outdir=self.root,
-                                    r1_names=self.root / "R1.names", r2_names=self.root / "R2.names", hits=self.root / "hits.tbl")
-        self.args.r1_names.write_text("1/1 original.987/1 note\n2/1 original.987/1 repeated\n3/1 rejected/1 note\n")
-        self.args.r2_names.write_text("1/2 original.987/2 note\n2/2 original.987/2 repeated\n3/2 rejected/2 note\n")
-        self.args.hits.write_text(hit(1, 1, "-") + hit(1, 2, "+") + hit(2, 1, "+") + hit(2, 2, "-"))
+        self.args = SimpleNamespace(
+            sample="test",
+            pair_policy="both",
+            outdir=self.root,
+            r1_names=self.root / "R1.names",
+            r2_names=self.root / "R2.names",
+            hits=self.root / "hits.tbl",
+        )
+        self.args.r1_names.write_text(
+            "1/1 original.987/1 note\n2/1 original.987/1 repeated\n3/1 rejected/1 note\n"
+        )
+        self.args.r2_names.write_text(
+            "1/2 original.987/2 note\n2/2 original.987/2 repeated\n3/2 rejected/2 note\n"
+        )
+        self.args.hits.write_text(
+            hit(1, 1, "-") + hit(1, 2, "+") + hit(2, 1, "+") + hit(2, 2, "-")
+        )
 
     def test_duplicate_original_ids_remain_distinct_pairs(self):
         classify(self.args)
@@ -79,7 +128,9 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual((self.root / "rejected.ids").read_text(), "3\n")
         with gzip.open(self.root / "test.pair_decisions.tsv.gz", "rt") as handle:
             rows = list(csv.DictReader(handle, delimiter="\t"))
-        self.assertEqual([row["output_id"] for row in rows], ["original.987", "original.987", ""])
+        self.assertEqual(
+            [row["output_id"] for row in rows], ["original.987", "original.987", ""]
+        )
         self.assertEqual(rows[0]["original_r2_header"], "@original.987/2 note")
         with (self.root / "test.orientation_sort.tsv").open() as handle:
             summary = next(csv.DictReader(handle, delimiter="\t"))
@@ -87,7 +138,9 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(summary["rejected_pairs"], "1")
 
     def test_mismatched_mates(self):
-        self.args.r2_names.write_text(self.args.r2_names.read_text().replace("original.987", "other"))
+        self.args.r2_names.write_text(
+            self.args.r2_names.read_text().replace("original.987", "other")
+        )
         with self.assertRaisesRegex(ValueError, "names disagree"):
             classify(self.args)
 
@@ -97,7 +150,9 @@ class ClassificationTests(unittest.TestCase):
             classify(self.args)
 
     def test_numbered_headers_must_match_position_and_mate(self):
-        self.args.r1_names.write_text(self.args.r1_names.read_text().replace("1/1 original", "2/1 original", 1))
+        self.args.r1_names.write_text(
+            self.args.r1_names.read_text().replace("1/1 original", "2/1 original", 1)
+        )
         with self.assertRaisesRegex(ValueError, "numbered read header"):
             classify(self.args)
 
@@ -134,11 +189,16 @@ class ClassificationTests(unittest.TestCase):
 
     def test_below_and_exactly_50_percent(self):
         for mate, path in ((1, self.args.r1_names), (2, self.args.r2_names)):
-            path.write_text("".join(f"{n}/{mate} read{n}/{mate}\n" for n in range(1, 5)))
+            path.write_text(
+                "".join(f"{n}/{mate} read{n}/{mate}\n" for n in range(1, 5))
+            )
         for count, expected in ((1, "not_mixed"), (2, "mixed"), (3, "mixed")):
             with self.subTest(r1_reads_with_hits=count):
                 # All R2 reads hit; only the number of R1 hits controls bypass.
-                rows = "".join((hit(n, 1, "+") if n <= count else "") + hit(n, 2, "-") for n in range(1, 5))
+                rows = "".join(
+                    (hit(n, 1, "+") if n <= count else "") + hit(n, 2, "-")
+                    for n in range(1, 5)
+                )
                 self.args.hits.write_text(rows)
                 classify(self.args)
                 row = self.summary()
@@ -155,13 +215,17 @@ class ClassificationTests(unittest.TestCase):
                     self.assertEqual(row["override_reason"], "none")
 
     def test_duplicate_hits_and_question_mark_hits_do_not_raise_coverage(self):
-        self.args.hits.write_text(hit(1, 1) * 10 + hit(1, 2, "-") + hit(2, 1, inclusion="?"))
+        self.args.hits.write_text(
+            hit(1, 1) * 10 + hit(1, 2, "-") + hit(2, 1, inclusion="?")
+        )
         self.assertEqual(hit_coverage(self.args), (3, 1))
         classify(self.args)
         self.assertEqual(self.summary()["classification"], "not_mixed")
 
     def test_tied_orientation_counts_as_a_hit(self):
-        self.args.hits.write_text(hit(1, 1) + hit(1, 2, "-") + hit(2, 1, "+") + hit(2, 1, "-"))
+        self.args.hits.write_text(
+            hit(1, 1) + hit(1, 2, "-") + hit(2, 1, "+") + hit(2, 1, "-")
+        )
         self.assertEqual(hit_coverage(self.args), (3, 2))
         classify(self.args)
         self.assertEqual(self.summary()["classification"], "mixed")
@@ -174,7 +238,9 @@ class ClassificationTests(unittest.TestCase):
 
     def test_low_coverage_does_not_bypass_pair_validation(self):
         self.args.hits.write_text("")
-        self.args.r2_names.write_text(self.args.r2_names.read_text().replace("original.987", "other"))
+        self.args.r2_names.write_text(
+            self.args.r2_names.read_text().replace("original.987", "other")
+        )
         with self.assertRaisesRegex(ValueError, "names disagree"):
             classify(self.args)
 

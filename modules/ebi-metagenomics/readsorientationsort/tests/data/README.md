@@ -16,17 +16,18 @@ the last four have no included hits. Expected strict output is 10 A pairs,
 one_mate_1.fastq and one_mate_2.fastq were constructed from the first mixed pair
 and 120-N sequences to exercise mate inference and conflicts:
 
-| Pair | R1 | R2 | both policy | either policy |
-| --- | --- | --- | --- | --- |
-| 1 | + | no hit | reject | A |
-| 2 | no hit | - | reject | A |
-| 3 | - | no hit | reject | B |
-| 4 | no hit | + | reject | B |
-| 5 | no hit | no hit | reject | reject |
-| 6 | + | + | reject | reject |
-| 7 | + | - | A | A |
-| 8 | - | + | B | B |
+| Pair | R1     | R2     | both policy | either policy |
+| ---- | ------ | ------ | ----------- | ------------- |
+| 1    | +      | no hit | reject      | A             |
+| 2    | no hit | -      | reject      | A             |
+| 3    | -      | no hit | reject      | B             |
+| 4    | no hit | +      | reject      | B             |
+| 5    | no hit | no hit | reject      | reject        |
+| 6    | +      | +      | reject      | reject        |
+| 7    | +      | -      | A           | A             |
+| 8    | -      | +      | B           | B             |
 
-no_hits_1.fastq and no_hits_2.fastq contain one all-N pair to test the failure
-when no usable pairs remain. All generated records use valid matching mate
+no_hits_1.fastq and no_hits_2.fastq contain one all-N pair. With no included R1
+hit, coverage is 0%, so the module returns `not_mixed` and passes both original
+reads through. All generated records use valid matching mate
 names and quality strings of equal length to the sequence.
