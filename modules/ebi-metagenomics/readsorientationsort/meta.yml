@@ -36,6 +36,12 @@ tools:
       documentation: https://docs.python.org/3/
       licence:
         - Python-2.0
+  - gzip:
+      description: Check compressed inputs and compress FASTQ outputs and cmsearch tables.
+      homepage: https://www.gnu.org/software/gzip/
+      documentation: https://www.gnu.org/software/gzip/manual/gzip.html
+      licence:
+        - GPL-3.0-or-later
 input:
   - - meta:
         type: map

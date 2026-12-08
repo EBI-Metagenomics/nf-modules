@@ -45,8 +45,8 @@ Outputs:
 | logs           | `[meta, list_of_two_cmsearch_logs]`                                           |
 
 Infernal, SeqKit and Python versions are emitted to the versions topic and named
-version outputs. The existing Infernal/SeqKit/Python container and Conda
-environment are reused. SeqKit handles FASTQ conversion and extraction.
+version outputs. The container images and Conda environment include GNU gzip
+for compression and integrity checks. SeqKit handles FASTQ conversion and extraction.
 
 ## R1 hit coverage
 
