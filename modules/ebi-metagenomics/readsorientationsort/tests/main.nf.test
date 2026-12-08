@@ -1,0 +1,412 @@
+nextflow_process {
+
+    name "Test Process READSORIENTATIONSORT"
+    script "../main.nf"
+    process "READSORIENTATIONSORT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_ebimetagenomics"
+    tag "readsorientationsort"
+
+    def gzipFixture = { String source, Object destination ->
+        def gz = new File(destination.toString(), new File(source).name + '.gz')
+        gz.parentFile.mkdirs()
+        new java.util.zip.GZIPOutputStream(new FileOutputStream(gz)).withStream {
+            it << new File(source).bytes
+        }
+        return gz.path
+    }
+
+    def fastqRecords = { Object filename ->
+        def file = new File(filename.toString())
+        def text = file.name.endsWith('.gz') ?
+            new java.util.zip.GZIPInputStream(new FileInputStream(file)).withCloseable { it.getText('US-ASCII') } :
+            file.getText('US-ASCII')
+        def lines = text.readLines()
+        assert lines.size() % 4 == 0
+        return lines.collate(4)
+    }
+
+    def summary = { Object filename ->
+        def lines = new File(filename.toString()).readLines()
+        assert lines.size() == 2
+        def keys = lines[0].split('\t')
+        def values = lines[1].split('\t')
+        return [keys, values].transpose().collectEntries()
+    }
+
+    test("mixed paired-end - gzip inputs, complete FASTA searches and both groups") {
+        when {
+            def r1 = gzipFixture("${moduleDir}/tests/data/mixed_1.fastq", outputDir)
+            def r2 = gzipFixture("${moduleDir}/tests/data/mixed_2.fastq", outputDir)
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${r1}'), file('${r2}')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def row = summary(process.out.tsv[0][1])
+            assert row.input_pairs == '24'
+            assert process.out.classification[0][1] == 'mixed'
+            assert row.action == 'sorted'
+            assert row.r1_reads_with_hits == '20'
+            assert row.r1_reads == '24'
+            assert row.A_pairs == '10'
+            assert row.B_pairs == '10'
+            assert row.retained_pairs == '20'
+            assert row.rejected_pairs == '4'
+            assert row.no_hits == '4'
+            assert process.out.cmsearch_tbl[0][1].size() == 2
+            def logs = process.out.logs[0][1].collect { new File(it.toString()).text }
+            assert logs.size() == 2
+            assert logs.every { it.contains('INFERNAL 1.1.5') }
+            assert logs.any { it.contains('tmp/R1.fasta') }
+            assert logs.any { it.contains('tmp/R2.fasta') }
+            assert process.out.cmsearch_tbl[0][1].collect { new File(it.toString()).name }.sort() == ['test.R1.tbl.gz', 'test.R2.tbl.gz']
+            def forward = fastqRecords(process.out.reads[0][1])
+            def reverse = fastqRecords(process.out.reads[0][2])
+            def original1 = fastqRecords("${moduleDir}/tests/data/mixed_1.fastq")
+            def original2 = fastqRecords("${moduleDir}/tests/data/mixed_2.fastq")
+            def order = (1..20).findAll { it % 2 == 1 } + (1..20).findAll { it % 2 == 0 }
+            assert forward.size() == 20
+            assert reverse.size() == 20
+            order.eachWithIndex { number, index ->
+                def originalId = original1[number-1][0].tokenize()[0].replaceFirst('/[12]$', '')
+                assert forward[index][0] == "${originalId}/1"
+                assert reverse[index][0] == "${originalId}/2"
+                def expectedFw = number % 2 == 1 ? original1[number-1] : original2[number-1]
+                def expectedRv = number % 2 == 1 ? original2[number-1] : original1[number-1]
+                assert forward[index][1] == expectedFw[1]
+                assert forward[index][3] == expectedFw[3]
+                assert reverse[index][1] == expectedRv[1]
+                assert reverse[index][3] == expectedRv[3]
+            }
+            assert forward == fastqRecords(process.out.a_reads[0][1]) + fastqRecords(process.out.b_reads[0][1])
+            assert reverse == fastqRecords(process.out.a_reads[0][2]) + fastqRecords(process.out.b_reads[0][2])
+            assert fastqRecords(process.out.rejected_reads[0][1]) == original1[20..23]
+            assert fastqRecords(process.out.rejected_reads[0][2]) == original2[20..23]
+            assert process.out.versions_infernal[0][2] == '1.1.5'
+            assert process.out.versions_python[0][2].startsWith('3.')
+            assert process.out.versions_seqkit[0][2] == '2.14.0'
+        }
+    }
+
+    test("strict policy - exclude single-mate hits and conflicts") {
+        when {
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [
+                    file('${moduleDir}/tests/data/one_mate_1.fastq', checkIfExists: true),
+                    file('${moduleDir}/tests/data/one_mate_2.fastq', checkIfExists: true)
+                ]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def row = summary(process.out.tsv[0][1])
+            assert row.input_pairs == '8'
+            assert row.retained_pairs == '2'
+            assert row.one_mate_no_hit == '4'
+            assert row.same_strand_conflict == '1'
+            assert row.no_hits == '1'
+        }
+    }
+
+    test("either policy - infer no-hit mates, custom prefix and serial cmsearch") {
+        config "./either.config"
+        when {
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [
+                    file('${moduleDir}/tests/data/one_mate_1.fastq', checkIfExists: true),
+                    file('${moduleDir}/tests/data/one_mate_2.fastq', checkIfExists: true)
+                ]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def row = summary(process.out.tsv[0][1])
+            assert row.sample == 'alternate'
+            assert row.retained_pairs == '6'
+            assert row.one_mate_inferred == '4'
+            assert row.same_strand_conflict == '1'
+            assert row.no_hits == '1'
+            assert process.out.reads[0][0].id == 'test'
+            assert new File(process.out.reads[0][1].toString()).name == 'alternate.forward_1.fastq.gz'
+        }
+    }
+
+    test("zero hits - override status and pass original reads through") {
+        when {
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [
+                    file('${moduleDir}/tests/data/no_hits_1.fastq', checkIfExists: true),
+                    file('${moduleDir}/tests/data/no_hits_2.fastq', checkIfExists: true)
+                ]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert process.out.classification[0][1] == 'not_mixed'
+            def row = summary(process.out.tsv[0][1])
+            assert row.initial_classification == 'mixed'
+            assert row.classification == 'not_mixed'
+            assert row.action == 'passthrough'
+            assert row.override_reason == 'insufficient_hits'
+            assert row.r1_reads_with_hits == '0'
+            assert row.r1_reads == '1'
+            assert row.retained_pairs == '1'
+            assert row.rejected_pairs == '0'
+            assert fastqRecords(process.out.reads[0][1]) == fastqRecords("${moduleDir}/tests/data/no_hits_1.fastq")
+            assert fastqRecords(process.out.reads[0][2]) == fastqRecords("${moduleDir}/tests/data/no_hits_2.fastq")
+            assert process.out.a_reads.isEmpty()
+            assert process.out.b_reads.isEmpty()
+            assert process.out.rejected_reads.isEmpty()
+        }
+    }
+
+    test("single-end metadata - reject unsupported input") {
+        when {
+            process {
+                """
+                input[0] = [[id: 'test', single_end: true], [
+                    file('${moduleDir}/tests/data/mixed_1.fastq', checkIfExists: true),
+                    file('${moduleDir}/tests/data/mixed_2.fastq', checkIfExists: true)
+                ]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert process.errorReport.contains('requires paired-end reads')
+        }
+    }
+
+    test("stub - emit all declared files") {
+        options '-stub-run'
+        when {
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [
+                    file('${moduleDir}/tests/data/mixed_1.fastq', checkIfExists: true),
+                    file('${moduleDir}/tests/data/mixed_2.fastq', checkIfExists: true)
+                ]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            for (channel in ['reads', 'a_reads', 'b_reads', 'rejected_reads']) {
+                assert fastqRecords(process.out[channel][0][1]).isEmpty()
+                assert fastqRecords(process.out[channel][0][2]).isEmpty()
+            }
+            assert new File(process.out.tsv[0][1].toString()).exists()
+            assert new File(process.out.decisions[0][1].toString()).exists()
+            assert process.out.cmsearch_tbl[0][1].size() == 2
+            assert process.out.logs[0][1].size() == 2
+        }
+    }
+
+    test("duplicate IDs and CASAVA headers - preserve identifiers, sequences and qualities") {
+        tag "edge_cases"
+        when {
+            def first = fastqRecords("${moduleDir}/tests/data/mixed_1.fastq")
+            def second = fastqRecords("${moduleDir}/tests/data/mixed_2.fastq")
+            def paths = []
+            [first, second].eachWithIndex { records, mate ->
+                def chosen = [records[0], records[1], records[20]]
+                chosen.eachWithIndex { record, index ->
+                    record[0] = index < 2 ? "@original.987/${mate+1} description ${index}" : "@instrument:read ${mate+1}:N:0:ACGT"
+                    record[3] = (mate == 0 ? 'J' : 'H') * record[1].size()
+                }
+                def file = new File(outputDir.toString(), "renamed_${mate+1}.fastq")
+                file.parentFile.mkdirs()
+                file.text = chosen.collect { it.join('\n') + '\n' }.join('')
+                paths.add(file.path)
+            }
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def forward = fastqRecords(process.out.reads[0][1])
+            def reverse = fastqRecords(process.out.reads[0][2])
+            assert forward*.getAt(0) == ['@original.987/1', '@original.987/1']
+            assert reverse*.getAt(0) == ['@original.987/2', '@original.987/2']
+            def originals1 = fastqRecords("${moduleDir}/tests/data/mixed_1.fastq")
+            def originals2 = fastqRecords("${moduleDir}/tests/data/mixed_2.fastq")
+            assert forward*.getAt(1) == [originals1[0][1], originals2[1][1]]
+            assert reverse*.getAt(1) == [originals2[0][1], originals1[1][1]]
+            assert forward*.getAt(3) == ['J' * forward[0][1].size(), 'H' * forward[1][1].size()]
+            assert reverse*.getAt(3) == ['H' * reverse[0][1].size(), 'J' * reverse[1][1].size()]
+            assert fastqRecords(process.out.rejected_reads[0][1])[0][0] == '@instrument:read 1:N:0:ACGT'
+            def audit = new java.util.zip.GZIPInputStream(new FileInputStream(process.out.decisions[0][1].toString())).withCloseable { it.getText('UTF-8') }
+            assert audit.contains('@original.987/2 description 1')
+        }
+    }
+
+    test("all A - empty B and rejection FASTQs remain valid") {
+        tag "edge_cases"
+        when {
+            def paths = []
+            [1, 2].each { mate ->
+                def file = new File(outputDir.toString(), "allA_${mate}.fastq")
+                file.parentFile.mkdirs()
+                def record = fastqRecords("${moduleDir}/tests/data/mixed_${mate}.fastq")[0]
+                record[0] = "@instrument:read ${mate}:N:0:ACGT"
+                file.text = record.join('\n') + '\n'
+                paths.add(file.path)
+            }
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert summary(process.out.tsv[0][1]).retained_pairs == '1'
+            assert fastqRecords(process.out.reads[0][1])[0][0] == '@instrument:read/1'
+            assert fastqRecords(process.out.reads[0][2])[0][0] == '@instrument:read/2'
+            assert fastqRecords(process.out.b_reads[0][1]).isEmpty()
+            assert fastqRecords(process.out.b_reads[0][2]).isEmpty()
+            assert fastqRecords(process.out.rejected_reads[0][1]).isEmpty()
+            assert fastqRecords(process.out.rejected_reads[0][2]).isEmpty()
+        }
+    }
+
+    test("malformed FASTQ - stop on sequence and quality length mismatch") {
+        tag "edge_cases"
+        tag "malformed_fastq"
+        when {
+            def file = new File(outputDir.toString(), 'bad.fastq')
+            file.parentFile.mkdirs()
+            file.text = '@read1\nACGT\n+\nIII\n'
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${file.path}'), file('${moduleDir}/tests/data/mixed_2.fastq')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert process.errorReport.contains('unequal sequence and quality')
+        }
+    }
+
+    test("corrupt gzip - stop before publishing outputs") {
+        tag "edge_cases"
+        when {
+            def source = gzipFixture("${moduleDir}/tests/data/mixed_1.fastq", outputDir)
+            def file = new File(source)
+            def bytes = file.bytes
+            bytes[bytes.length - 8] = (byte) (bytes[bytes.length - 8] ^ 1)
+            file.bytes = bytes
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${source}'), file('${moduleDir}/tests/data/mixed_2.fastq')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert process.errorReport.contains('checksum')
+        }
+    }
+
+
+    test("R1 below 50 percent despite all R2 hits - preserve original gzip inputs") {
+        when {
+            def paths = []
+            [1, 2].each { mate ->
+                def records = fastqRecords("${moduleDir}/tests/data/mixed_${mate}.fastq")
+                def chosen = mate == 1 ? [records[0], records[20], records[21]] : [records[0], records[2], records[4]]
+                def file = new File(outputDir.toString(), "low_${mate}.fastq")
+                file.parentFile.mkdirs()
+                chosen.eachWithIndex { record, index ->
+                    record[0] = "@original.${index}/${mate} ${mate}:N:0:ACGT"
+                }
+                file.text = chosen.collect { it.join('\n') + '\n' }.join('')
+                paths.add(gzipFixture(file.path, outputDir))
+            }
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert process.out.classification[0][1] == 'not_mixed'
+            def row = summary(process.out.tsv[0][1])
+            assert row.r1_hit_pct == '33.333'
+            assert row.passthrough_pairs == '3'
+            assert row.retained_pairs == '3'
+            assert row.A_pairs == '0'
+            assert row.B_pairs == '0'
+            assert row.rejected_pairs == '0'
+            assert row.forward_file == 'test.original_1.fastq.gz'
+            assert row.reverse_file == 'test.original_2.fastq.gz'
+            assert process.out.a_reads.isEmpty()
+            assert process.out.b_reads.isEmpty()
+            assert process.out.rejected_reads.isEmpty()
+            def original1 = new File(outputDir.toString(), 'low_1.fastq.gz')
+            def original2 = new File(outputDir.toString(), 'low_2.fastq.gz')
+            assert new File(process.out.reads[0][1].toString()).bytes == original1.bytes
+            assert new File(process.out.reads[0][2].toString()).bytes == original2.bytes
+            def audit = new java.util.zip.GZIPInputStream(new FileInputStream(process.out.decisions[0][1].toString())).withCloseable { it.getText('UTF-8') }
+            assert audit.readLines().drop(1).every { it.endsWith('passthrough\tinsufficient_hits') }
+        }
+    }
+
+    test("exactly 50 percent - retain sorting and mixed status") {
+        when {
+            def paths = []
+            [1, 2].each { mate ->
+                def records = fastqRecords("${moduleDir}/tests/data/mixed_${mate}.fastq")
+                def file = new File(outputDir.toString(), "half_${mate}.fastq")
+                file.parentFile.mkdirs()
+                file.text = [records[0], records[20]].collect { it.join('\n') + '\n' }.join('')
+                paths.add(file.path)
+            }
+            process {
+                """
+                input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert process.out.classification[0][1] == 'mixed'
+            def row = summary(process.out.tsv[0][1])
+            assert row.r1_hit_pct == '50.000'
+            assert row.action == 'sorted'
+            assert row.retained_pairs == '1'
+            assert row.rejected_pairs == '1'
+            assert row.passthrough_pairs == '0'
+        }
+    }
+
+}

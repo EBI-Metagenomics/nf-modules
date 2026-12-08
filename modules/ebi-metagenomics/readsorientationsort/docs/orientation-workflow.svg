@@ -1,0 +1,385 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="2016" viewBox="0 0 1100 2016" role="img" aria-labelledby="workflow-title workflow-description">
+  <title id="workflow-title">READSORIENTATIONSORT — paired-read orientation workflow</title>
+  <desc id="workflow-description">Read top to bottom. Dashed arrows end at a skipped, stubbed or failed task. The two successful branches show original mate passthrough and policy-based sorting. A decision matrix gives every pair outcome.</desc>
+  <rect x="0" y="0" width="1100" height="2016" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+  <g id="connections">
+    <polyline points="672.0,190.0 724.0,190.0" fill="none" stroke="#596B70" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,190.0 717.0,186.9 717.0,193.1 724.0,190.0" fill="#596B70" stroke="#596B70" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,226.0 350.0,261.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,261.0 353.1,254.0 346.9,254.0 350.0,261.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="311.052734375" y="238" width="77.89453125" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="350" y="249" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#648A85">normal run</text>
+    <polyline points="563.0,226.0 563.0,240.0 879.0,240.0 879.0,261.0" fill="none" stroke="#295878" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="879.0,261.0 882.1,254.0 875.9,254.0 879.0,261.0" fill="#295878" stroke="#295878" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="710.003173828125" y="232" width="61.99365234375001" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="741" y="243" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#295878">stub run</text>
+    <polyline points="350.0,370.0 350.0,402.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,402.0 353.1,395.0 346.9,395.0 350.0,402.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="672.0,327.0 693.0,327.0 693.0,425.0 724.0,425.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,425.0 717.0,421.9 717.0,428.1 724.0,425.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="900.0,386.0 900.0,402.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="900.0,402.0 903.1,395.0 896.9,395.0 900.0,402.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="672.0,475.0 724.0,475.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,475.0 717.0,471.9 717.0,478.1 724.0,475.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,526.0 350.0,549.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,549.0 353.1,542.0 346.9,542.0 350.0,549.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="672.0,590.0 724.0,590.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,590.0 717.0,586.9 717.0,593.1 724.0,590.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,625.0 350.0,647.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,647.0 353.1,640.0 346.9,640.0 350.0,647.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="672.0,712.0 724.0,712.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,712.0 717.0,708.9 717.0,715.1 724.0,712.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,773.0 350.0,806.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,806.0 353.1,799.0 346.9,799.0 350.0,806.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="672.0,846.0 724.0,846.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,846.0 717.0,842.9 717.0,849.1 724.0,846.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,890.0 350.0,921.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,921.0 353.1,914.0 346.9,914.0 350.0,921.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="672.0,984.0 724.0,984.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="724.0,984.0 717.0,980.9 717.0,987.1 724.0,984.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,1035.0 350.0,1048.0 550.0,1048.0 550.0,1064.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="550.0,1064.0 553.1,1057.0 546.9,1057.0 550.0,1064.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="550.0,1121.0 550.0,1139.0 178.0,1139.0 178.0,1161.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="178.0,1161.0 181.1,1154.0 174.9,1154.0 178.0,1161.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="251.766845703125" y="1132" width="76.46630859375" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="290" y="1143" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#648A85">below 50%</text>
+    <polyline points="550.0,1121.0 550.0,1139.0 718.0,1139.0 718.0,1161.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="718.0,1161.0 721.1,1154.0 714.9,1154.0 718.0,1161.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="633.016845703125" y="1132" width="95.96630859375001" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="681" y="1143" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#648A85">50% or higher</text>
+    <polyline points="178.0,1280.0 178.0,1309.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="178.0,1309.0 181.1,1302.0 174.9,1302.0 178.0,1309.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="178.0,1352.0 178.0,1363.0 102.0,1363.0 102.0,1386.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="102.0,1386.0 105.1,1379.0 98.9,1379.0 102.0,1386.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="94.155029296875" y="1359" width="31.689941406250004" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="110" y="1370" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#648A85">yes</text>
+    <polyline points="178.0,1352.0 178.0,1363.0 253.0,1363.0 253.0,1386.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="253.0,1386.0 256.1,1379.0 249.9,1379.0 253.0,1386.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="239.05908203125" y="1359" width="25.8818359375" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="252" y="1370" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#648A85">no</text>
+    <polyline points="102.0,1424.0 102.0,1447.0 178.0,1447.0 178.0,1467.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="178.0,1467.0 181.1,1460.0 174.9,1460.0 178.0,1467.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="253.0,1424.0 253.0,1447.0 178.0,1447.0 178.0,1467.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="178.0,1467.0 181.1,1460.0 174.9,1460.0 178.0,1467.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="718.0,1408.0 718.0,1423.0 570.0,1423.0 570.0,1440.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="570.0,1440.0 573.1,1433.0 566.9,1433.0 570.0,1440.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="726.0,1461.0 780.0,1461.0" fill="none" stroke="#983D2C" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+    <polyline points="780.0,1461.0 773.0,1457.9 773.0,1464.1 780.0,1461.0" fill="#983D2C" stroke="#983D2C" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="740.05908203125" y="1442" width="25.8818359375" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="753" y="1453" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#983D2C">no</text>
+    <polyline points="570.0,1482.0 570.0,1499.0 716.0,1499.0 716.0,1517.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="716.0,1517.0 719.1,1510.0 712.9,1510.0 716.0,1517.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="595.155029296875" y="1492" width="31.689941406250004" height="15" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="611" y="1503" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#648A85">yes</text>
+    <polyline points="178.0,1636.0 178.0,1727.0 550.0,1727.0 550.0,1745.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="550.0,1745.0 553.1,1738.0 546.9,1738.0 550.0,1745.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="550.0,1868.0 550.0,1891.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="550.0,1891.0 553.1,1884.0 546.9,1884.0 550.0,1891.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="716.0,1705.0 716.0,1727.0 550.0,1727.0 550.0,1745.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="550.0,1745.0 553.1,1738.0 546.9,1738.0 550.0,1745.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,141.0 350.0,159.0" fill="none" stroke="#648A85" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="none" />
+    <polyline points="350.0,159.0 353.1,152.0 346.9,152.0 350.0,159.0" fill="#648A85" stroke="#648A85" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" />
+  </g>
+  <text x="28" y="36" font-family="Georgia, serif" font-size="31" font-weight="normal" text-anchor="start" fill="#18333D">Paired-read orientation sorting</text>
+  <text x="1072" y="30" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" text-anchor="end" fill="#10665F">READSORIENTATIONSORT</text>
+  <text x="1072" y="52" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="end" fill="#405A63">EBI-Metagenomics / nf-modules</text>
+  <text x="28" y="60" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="normal" text-anchor="start" fill="#405A63">R1 and R2 are the original input files. The + and − calls are relative to the model.</text>
+  <g id="runtime">
+    <title>Nextflow runtime</title>
+    <rect x="28" y="72" width="1044" height="69" rx="8" fill="#FFFFFF" stroke="#91AEAA" stroke-width="1.3" />
+    <text x="42" y="96" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#18333D">Nextflow runtime</text>
+    <text x="855.228515625" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 1–9</text>
+    <text x="902.580078125" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">ENV 3–9</text>
+    <text x="958.609375" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">README 198–205</text>
+    <text x="42" y="116" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" text-anchor="start" fill="#18333D">Enable module binaries. Label = process_medium. SeqKit prepares reads with task.cpus. Conda pins Infernal 1.1.5, SeqKit 2.14.0, Python 3.12.</text>
+    <text x="42" y="134" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" text-anchor="start" fill="#18333D">Singularity with falsey ext.singularity_pull_docker_container selects the ORAS image. Other container runs select the Docker image.</text>
+  </g>
+  <g id="entry">
+    <title>Run this sample?</title>
+    <rect x="28" y="159" width="644" height="67" rx="8" fill="#FFFFFF" stroke="#91AEAA" stroke-width="1.3" />
+    <text x="42" y="183" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#18333D">Run this sample?</text>
+    <text x="546.6015625" y="182" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 11–13</text>
+    <text x="607.30078125" y="182" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 29–30</text>
+    <text x="42" y="205" font-family="Arial, Helvetica, sans-serif" font-size="15.4" font-weight="normal" text-anchor="start" fill="#18333D">Two ordered FASTQs (plain or gzip) + meta + GA model. Run if ext.when is null or truthy.</text>
+  </g>
+  <g id="skip">
+    <title>Skip task</title>
+    <rect x="724" y="162" width="348" height="58" rx="8" fill="#F5F4F1" stroke="#BBB9AF" stroke-width="1.3" />
+    <text x="738" y="186" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#596B70">Skip task</text>
+    <text x="1007.30078125" y="185" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 29–30</text>
+    <text x="738" y="204" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">Falsey, non-null ext.when → no output tuple.</text>
+  </g>
+  <g id="opts">
+    <title>Check the real-run settings</title>
+    <rect x="28" y="261" width="644" height="109" rx="8" fill="#FFFFFF" stroke="#91AEAA" stroke-width="1.3" />
+    <text x="42" y="285" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#18333D">Check the real-run settings</text>
+    <text x="533.2421875" y="284" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 32–52</text>
+    <text x="593.94140625" y="284" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 240–255</text>
+    <text x="42" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="15.9" font-weight="normal" text-anchor="start" fill="#18333D">Exactly two read paths. Reject single_end == true and truthy ext.args.</text>
+    <text x="42" y="324.5" font-family="Arial, Helvetica, sans-serif" font-size="15.9" font-weight="normal" text-anchor="start" fill="#18333D">Use ext.prefix or meta.id. Require a full match to [A-Za-z0-9][A-Za-z0-9_.-]*.</text>
+    <text x="42" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="15.9" font-weight="normal" text-anchor="start" fill="#18333D">Allow only both (default) or either. A falsey policy uses both. z_mb defaults to 1000</text>
+    <text x="42" y="361.5" font-family="Arial, Helvetica, sans-serif" font-size="15.9" font-weight="normal" text-anchor="start" fill="#18333D">when null. Require a positive, finite numeric value.</text>
+  </g>
+  <g id="stub">
+    <title>Stub output</title>
+    <rect x="724" y="261" width="348" height="125" rx="8" fill="#F3F4F7" stroke="#ACB5C5" stroke-width="1.3" />
+    <text x="738" y="285" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#295878">Stub output</text>
+    <text x="993.953125" y="284" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 117–134</text>
+    <text x="738" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">Invalid prefix → stop. Otherwise write mixed,</text>
+    <text x="738" y="324.7" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">eight empty FASTQs, counts (0 input, 0 kept),</text>
+    <text x="738" y="343.4" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">empty audit/tables and two logs. Write to the</text>
+    <text x="738" y="362.1" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">final directory directly. Emit tool versions.</text>
+  </g>
+  <g id="prep">
+    <title>Number the pairs and search each mate</title>
+    <rect x="28" y="402" width="644" height="124" rx="8" fill="#F2F8F6" stroke="#97B9B2" stroke-width="1.3" />
+    <text x="42" y="426" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#10665F">Number the pairs and search each mate</text>
+    <text x="607.30078125" y="425" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 55–75</text>
+    <rect x="42" y="439" width="195" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="139.5" y="456" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">SeqKit numbers</text>
+    <rect x="251" y="439" width="182" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="342.0" y="456" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">cmsearch R1 → R2</text>
+    <rect x="461" y="439" width="194" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="558.0" y="456" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">sort by pair number</text>
+    <text x="243" y="456" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#10665F">→</text>
+    <text x="451" y="456" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#10665F">→</text>
+    <text x="42" y="486.0" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">SeqKit writes numbered FASTQs, full names and FASTAs. Number from 1 per mate.</text>
+    <text x="42" y="503.5" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">--noali --hmmonly --cut_ga -Z z_mb. Workers = max(0, task.cpus − 1).</text>
+    <text x="42" y="521.0" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">Merge both tblouts with LC_ALL=C sort -S 64M -T tmp -t / -k1,1n.</text>
+  </g>
+  <g id="setupstop">
+    <title>Stop on setup or I/O failure</title>
+    <rect x="724" y="402" width="348" height="124" rx="8" fill="#FDF1EB" stroke="#D6A294" stroke-width="1.3" />
+    <text x="738" y="426" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#983D2C">Stop on setup or I/O failure</text>
+    <text x="1007.30078125" y="425" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 36–69</text>
+    <text x="738" y="446" font-family="Arial, Helvetica, sans-serif" font-size="14.8" font-weight="normal" text-anchor="start" fill="#18333D">Invalid settings or missing inputs. Existing final</text>
+    <text x="738" y="466" font-family="Arial, Helvetica, sans-serif" font-size="14.8" font-weight="normal" text-anchor="start" fill="#18333D">directory or failure to create a fresh .partial.</text>
+    <text x="738" y="486" font-family="Arial, Helvetica, sans-serif" font-size="14.8" font-weight="normal" text-anchor="start" fill="#18333D">Bad FASTQ lengths, corrupt gzip, search or I/O</text>
+    <text x="738" y="506" font-family="Arial, Helvetica, sans-serif" font-size="14.8" font-weight="normal" text-anchor="start" fill="#18333D">errors stop the task (set -euo pipefail).</text>
+  </g>
+  <g id="cli">
+    <title>Open the classifier inputs</title>
+    <rect x="28" y="549" width="644" height="76" rx="8" fill="#FFFFFF" stroke="#91AEAA" stroke-width="1.3" />
+    <text x="42" y="573" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#18333D">Open the classifier inputs</text>
+    <text x="533.2421875" y="572" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 74–75</text>
+    <text x="593.94140625" y="572" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 240–255</text>
+    <text x="42" y="595" font-family="Arial, Helvetica, sans-serif" font-size="15.75" font-weight="normal" text-anchor="start" fill="#18333D">Require --sample, --r1-names, --r2-names, --hits and --outdir (existing directory).</text>
+    <text x="42" y="614" font-family="Arial, Helvetica, sans-serif" font-size="15.75" font-weight="normal" text-anchor="start" fill="#18333D">Python checks the prefix again. --pair-policy accepts both (default) or either.</text>
+  </g>
+  <g id="clierror">
+    <title>Stop on a helper error</title>
+    <rect x="724" y="549" width="348" height="76" rx="8" fill="#FDF1EB" stroke="#D6A294" stroke-width="1.3" />
+    <text x="738" y="573" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#983D2C">Stop on a helper error</text>
+    <text x="993.94140625" y="572" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 240–255</text>
+    <text x="738" y="595" font-family="Arial, Helvetica, sans-serif" font-size="13.9" font-weight="normal" text-anchor="start" fill="#18333D">Bad arguments or sample prefix → exit 2.</text>
+    <text x="738" y="614" font-family="Arial, Helvetica, sans-serif" font-size="13.9" font-weight="normal" text-anchor="start" fill="#18333D">OSError or ValueError during classification → exit 1.</text>
+  </g>
+  <g id="hits">
+    <title>Call each mate against the model strands</title>
+    <rect x="28" y="647" width="644" height="126" rx="8" fill="#F2F8F6" stroke="#97B9B2" stroke-width="1.3" />
+    <text x="42" y="671" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#10665F">Call each mate against the model strands</text>
+    <text x="607.2890625" y="670" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 34–79</text>
+    <text x="42" y="693" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#18333D">Skip blank lines and lines beginning with #. Validate every other row, including ?.</text>
+    <text x="42" y="713" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#18333D">Only ! hits compete. Take the maximum bit score per mate and strand across models.</text>
+    <rect x="42" y="731" width="133" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="108.5" y="748" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">None → no_hit</text>
+    <rect x="182" y="731" width="135" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="249.5" y="748" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">One → its sign</text>
+    <rect x="324" y="731" width="159" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="403.5" y="748" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">Two → higher wins</text>
+    <rect x="490" y="731" width="165" height="25" rx="4" fill="#E3EDEC" stroke="none" stroke-width="1" />
+    <text x="572.5" y="748" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#10665F">Equal best → tie</text>
+    <text x="42" y="768" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="normal" text-anchor="start" fill="#18333D">tblout columns (1-based)    target 1    ·    strand 10    ·    bit score 15    ·    inclusion 17</text>
+  </g>
+  <g id="badrow">
+    <title>Stop on an invalid hit row</title>
+    <rect x="724" y="647" width="348" height="126" rx="8" fill="#FDF1EB" stroke="#D6A294" stroke-width="1.3" />
+    <text x="738" y="671" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#983D2C">Stop on an invalid hit row</text>
+    <text x="1007.2890625" y="670" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 34–54</text>
+    <text x="738" y="691" font-family="Arial, Helvetica, sans-serif" font-size="15.15" font-weight="normal" text-anchor="start" fill="#18333D">Require ≥17 fields, strand +/−, inclusion !/?,</text>
+    <text x="738" y="711" font-family="Arial, Helvetica, sans-serif" font-size="15.15" font-weight="normal" text-anchor="start" fill="#18333D">finite numeric score and target matching</text>
+    <text x="738" y="731" font-family="Arial, Helvetica, sans-serif" font-size="15.15" font-weight="normal" text-anchor="start" fill="#18333D">[1-9][0-9]*/[12]. Pair numbers may repeat</text>
+    <text x="738" y="751" font-family="Arial, Helvetica, sans-serif" font-size="15.15" font-weight="normal" text-anchor="start" fill="#18333D">or skip but cannot decrease.</text>
+  </g>
+  <g id="coverage">
+    <title>Measure R1 support</title>
+    <rect x="28" y="806" width="644" height="84" rx="8" fill="#F2F8F6" stroke="#97B9B2" stroke-width="1.3" />
+    <text x="42" y="830" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#10665F">Measure R1 support</text>
+    <text x="519.8828125" y="829" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 101–112</text>
+    <text x="593.94140625" y="829" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 134–138</text>
+    <text x="42" y="851" font-family="Arial, Helvetica, sans-serif" font-size="15.7" font-weight="normal" text-anchor="start" fill="#18333D">100 × R1 records with ≥1 included hit / all R1 name-list records.</text>
+    <text x="42" y="871" font-family="Arial, Helvetica, sans-serif" font-size="15.7" font-weight="normal" text-anchor="start" fill="#18333D">Ties count once. R2 adds nothing. Set bypass if the unrounded value is below 50%.</text>
+  </g>
+  <g id="empty">
+    <title>Stop if R1 is empty</title>
+    <rect x="724" y="813" width="348" height="66" rx="8" fill="#FDF1EB" stroke="#D6A294" stroke-width="1.3" />
+    <text x="738" y="837" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#983D2C">Stop if R1 is empty</text>
+    <text x="993.94140625" y="836" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 134–138</text>
+    <text x="738" y="858" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">Zero denominator → fail before division.</text>
+  </g>
+  <g id="paircheck">
+    <title>Validate every pair on both branches</title>
+    <rect x="28" y="921" width="644" height="114" rx="8" fill="#FFFFFF" stroke="#91AEAA" stroke-width="1.3" />
+    <text x="42" y="945" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#18333D">Validate every pair on both branches</text>
+    <text x="533.23046875" y="944" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 15–30</text>
+    <text x="593.94140625" y="944" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 145–208</text>
+    <text x="42" y="967" font-family="Arial, Helvetica, sans-serif" font-size="15.35" font-weight="normal" text-anchor="start" fill="#18333D">Reread hits alongside both name lists in input order. Require matching lengths,</text>
+    <text x="42" y="986" font-family="Arial, Helvetica, sans-serif" font-size="15.35" font-weight="normal" text-anchor="start" fill="#18333D">exact “number/mate ” prefixes, and equal nonempty first header tokens after</text>
+    <text x="42" y="1005" font-family="Arial, Helvetica, sans-serif" font-size="15.35" font-weight="normal" text-anchor="start" fill="#18333D">stripping a matching /1 or /2. A missing hit group gives no_hit on both mates.</text>
+    <text x="42" y="1024" font-family="Arial, Helvetica, sans-serif" font-size="15.35" font-weight="normal" text-anchor="start" fill="#18333D">Repeated original IDs are valid. The audit distinguishes them by pair number.</text>
+  </g>
+  <g id="badpair">
+    <title>Invalid pair → stop</title>
+    <rect x="724" y="921" width="348" height="114" rx="8" fill="#FDF1EB" stroke="#D6A294" stroke-width="1.3" />
+    <text x="738" y="945" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#983D2C">Invalid pair → stop</text>
+    <text x="919.8828125" y="944" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 163–178</text>
+    <text x="993.94140625" y="944" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 206–208</text>
+    <text x="738" y="965" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">Fail a missing mate, bad number/ID, wrong</text>
+    <text x="738" y="984" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">suffix, or a recognized second CASAVA field</text>
+    <text x="738" y="1003" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">(^[12]:[YN]:) with the wrong mate. Fail any</text>
+    <text x="738" y="1022" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">hit target left beyond the last input pair.</text>
+  </g>
+  <g id="threshold">
+    <title>Is R1 hit coverage below 50%?</title>
+    <polyline points="321.0,1064.0 779.0,1064.0 796.0,1092.5 779.0,1121.0 321.0,1121.0 304.0,1092.5 321.0,1064.0" fill="#FCF5E8" stroke="#C8A160" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="none" />
+    <text x="550.0" y="1088" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#815A1E">Is R1 hit coverage below 50%?</text>
+    <text x="550.0" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#18333D">Use the unrounded value. Exactly 50% enters sorting.</text>
+  </g>
+  <g id="passthrough">
+    <title>Pass through all pairs</title>
+    <rect x="28" y="1161" width="300" height="119" rx="8" fill="#EDF7F3" stroke="#79AB99" stroke-width="1.3" />
+    <text x="42" y="1185" font-family="Arial, Helvetica, sans-serif" font-size="18.936719012899605" font-weight="bold" text-anchor="start" fill="#10665F">Pass through all pairs</text>
+    <text x="249.94140625" y="1184" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 186–204</text>
+    <text x="42" y="1207" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">Group = passthrough for every pair.</text>
+    <text x="42" y="1226" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">Reason = insufficient_hits. Keep the</text>
+    <text x="42" y="1245" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">observed calls in the audit. A, B and</text>
+    <text x="42" y="1264" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">rejected counts are all zero.</text>
+  </g>
+  <g id="gziptest">
+    <title>Mate passes gzip -t?</title>
+    <polyline points="48.0,1309.0 308.0,1309.0 325.0,1330.5 308.0,1352.0 48.0,1352.0 31.0,1330.5 48.0,1309.0" fill="#FCF5E8" stroke="#C8A160" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="none" />
+    <text x="178.0" y="1336.5" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#815A1E">Mate passes gzip -t?</text>
+  </g>
+  <g id="copy">
+    <title>Copy gzip bytes</title>
+    <rect x="38" y="1386" width="130" height="38" rx="6" fill="#EDF7F3" stroke="#79AB99" stroke-width="1.3" />
+    <text x="103" y="1410" font-family="Arial, Helvetica, sans-serif" font-size="14.3" font-weight="bold" text-anchor="middle" fill="#10665F">Copy gzip bytes</text>
+  </g>
+  <g id="compress">
+    <title>gzip -c input</title>
+    <rect x="186" y="1386" width="130" height="38" rx="6" fill="#EDF7F3" stroke="#79AB99" stroke-width="1.3" />
+    <text x="251" y="1410" font-family="Arial, Helvetica, sans-serif" font-size="14.3" font-weight="bold" text-anchor="middle" fill="#10665F">gzip -c input</text>
+  </g>
+  <g id="original">
+    <title>Emit original mates</title>
+    <rect x="28" y="1467" width="300" height="169" rx="8" fill="#EDF7F3" stroke="#79AB99" stroke-width="1.3" />
+    <text x="42" y="1491" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#10665F">Emit original mates</text>
+    <text x="263.30078125" y="1490" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 77–88</text>
+    <text x="42" y="1513" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">original_1.fastq.gz ← input R1</text>
+    <text x="42" y="1533" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">original_2.fastq.gz ← input R2</text>
+    <text x="42" y="1553" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">Preserve original order, full headers,</text>
+    <text x="42" y="1573" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">sequences and qualities. Group FASTQ</text>
+    <text x="42" y="1593" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">channels emit nothing for this sample.</text>
+    <text x="42" y="1613" font-family="Arial, Helvetica, sans-serif" font-size="15.2" font-weight="normal" text-anchor="start" fill="#18333D">not_mixed  •  action = passthrough</text>
+  </g>
+  <g id="policy">
+    <title>Choose a group for each pair</title>
+    <rect x="354" y="1161" width="718" height="247" rx="8" fill="#EFF5F8" stroke="#91AFBF" stroke-width="1.3" />
+    <text x="368" y="1185" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#295878">Choose a group for each pair</text>
+    <text x="933.23046875" y="1184" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 83–97</text>
+    <text x="993.94140625" y="1184" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 186–204</text>
+    <text x="369" y="1205" font-family="Arial, Helvetica, sans-serif" font-size="15.4" font-weight="normal" text-anchor="start" fill="#18333D">Read cells as group / audit reason. “Any tie” includes a tied mate paired with no_hit.</text>
+    <rect x="365" y="1217" width="695" height="24" rx="2" fill="#315568" stroke="none" stroke-width="1" />
+    <text x="374" y="1234" font-family="Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" text-anchor="start" fill="#FFFFFF">Observed (R1, R2)</text>
+    <text x="592" y="1234" font-family="Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" text-anchor="start" fill="#FFFFFF">both  ·  default</text>
+    <text x="823" y="1234" font-family="Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" text-anchor="start" fill="#FFFFFF">either</text>
+    <rect x="365" y="1241" width="695" height="22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="374" y="1257" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">Either mate is tie</text>
+    <text x="592" y="1257" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / tied_orientation</text>
+    <text x="823" y="1257" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / tied_orientation</text>
+    <rect x="365" y="1263" width="695" height="22" rx="0" fill="#E5EEF2" stroke="none" stroke-width="1" />
+    <text x="374" y="1279" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">(+, −)</text>
+    <text x="592" y="1279" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#10665F">A / both_mates</text>
+    <text x="823" y="1279" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#10665F">A / both_mates</text>
+    <rect x="365" y="1285" width="695" height="22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="374" y="1301" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">(−, +)</text>
+    <text x="592" y="1301" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#295878">B / both_mates</text>
+    <text x="823" y="1301" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#295878">B / both_mates</text>
+    <rect x="365" y="1307" width="695" height="22" rx="0" fill="#E5EEF2" stroke="none" stroke-width="1" />
+    <text x="374" y="1323" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">(no_hit, no_hit)</text>
+    <text x="592" y="1323" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / no_hits</text>
+    <text x="823" y="1323" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / no_hits</text>
+    <rect x="365" y="1329" width="695" height="22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="374" y="1345" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">(+,+) or (−,−)</text>
+    <text x="592" y="1345" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / same_strand_conflict</text>
+    <text x="823" y="1345" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / same_strand_conflict</text>
+    <rect x="365" y="1351" width="695" height="22" rx="0" fill="#E5EEF2" stroke="none" stroke-width="1" />
+    <text x="374" y="1367" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">(+, no_hit) or (no_hit, −)</text>
+    <text x="592" y="1367" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / one_mate_no_hit</text>
+    <text x="823" y="1367" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#10665F">A / one_mate_inferred</text>
+    <rect x="365" y="1373" width="695" height="22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="374" y="1389" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#18333D">(−, no_hit) or (no_hit, +)</text>
+    <text x="592" y="1389" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#694337">rejected / one_mate_no_hit</text>
+    <text x="823" y="1389" font-family="Arial, Helvetica, sans-serif" font-size="14.65" font-weight="normal" text-anchor="start" fill="#295878">B / one_mate_inferred</text>
+  </g>
+  <g id="kept">
+    <title>Any A or B pair retained?</title>
+    <polyline points="430.0,1440.0 709.0,1440.0 726.0,1461.0 709.0,1482.0 430.0,1482.0 413.0,1461.0 430.0,1440.0" fill="#FCF5E8" stroke="#C8A160" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="none" />
+    <text x="569.5" y="1467.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#815A1E">Any A or B pair retained?</text>
+  </g>
+  <g id="nokeep">
+    <title>Stop if A + B = 0</title>
+    <rect x="780" y="1432" width="292" height="59" rx="8" fill="#FDF1EB" stroke="#D6A294" stroke-width="1.3" />
+    <text x="794" y="1456" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#983D2C">Stop if A + B = 0</text>
+    <text x="993.94140625" y="1455" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 210–213</text>
+    <text x="794" y="1475" font-family="Arial, Helvetica, sans-serif" font-size="14.9" font-weight="normal" text-anchor="start" fill="#18333D">No usable pairs retained → task fails.</text>
+  </g>
+  <g id="sorted">
+    <title>Extract in input order, then concatenate A followed by B</title>
+    <rect x="354" y="1517" width="718" height="188" rx="8" fill="#EFF5F8" stroke="#91AFBF" stroke-width="1.3" />
+    <text x="368" y="1541" font-family="Arial, Helvetica, sans-serif" font-size="17.9" font-weight="bold" text-anchor="start" fill="#295878">Extract in input order, then concatenate A followed by B</text>
+    <text x="1000.626953125" y="1540" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 90–109</text>
+    <rect x="365" y="1550" width="695" height="25" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="371" y="1567" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="bold" text-anchor="start" fill="#18333D">Forward /1</text>
+    <text x="488" y="1567" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">A · R1 → read1fw</text>
+    <text x="696" y="1567" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">B · R2 → read2fw</text>
+    <text x="908" y="1567" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">forward_1</text>
+    <rect x="365" y="1575" width="695" height="25" rx="0" fill="#E3EDF2" stroke="none" stroke-width="1" />
+    <text x="371" y="1592" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="bold" text-anchor="start" fill="#18333D">Reverse /2</text>
+    <text x="488" y="1592" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">A · R2 → read2rv</text>
+    <text x="696" y="1592" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">B · R1 → read1rv</text>
+    <text x="908" y="1592" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">reverse_2</text>
+    <rect x="365" y="1600" width="695" height="25" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+    <text x="371" y="1617" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="bold" text-anchor="start" fill="#18333D">Rejected</text>
+    <text x="488" y="1617" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">R1 → rejected_1</text>
+    <text x="696" y="1617" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">R2 → rejected_2</text>
+    <text x="908" y="1617" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#405A63">separate mates</text>
+    <text x="370" y="1646.0" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">SeqKit grep/replace (-j 1) selects A.ids, B.ids or rejected.ids. Write all six files, even empty groups.</text>
+    <text x="370" y="1663.5" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">Recompress combined streams with gzip -n. Keep sequences, qualities and rejected headers.</text>
+    <text x="370" y="1681.0" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">Retained headers normally become @ID/1 or @ID/2 (drop descriptions). Leading whitespace</text>
+    <text x="370" y="1698.5" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#18333D">can defeat that rewrite. Status = mixed, action = sorted, override_reason = none.</text>
+  </g>
+  <g id="finish">
+    <title>Finalize and emit the task outputs</title>
+    <rect x="28" y="1745" width="1044" height="123" rx="8" fill="#E8F1EF" stroke="#78A49D" stroke-width="1.3" />
+    <text x="42" y="1769" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#18333D">Finalize and emit the task outputs</text>
+    <text x="859.1953125" y="1768" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 15–27</text>
+    <text x="919.89453125" y="1768" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">NF 111–114</text>
+    <text x="993.94140625" y="1768" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">PY 215–234</text>
+    <text x="42" y="1790" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">Compress both search tables, remove tmp/ and the three group ID lists, then rename P.orientation.partial → P.orientation.</text>
+    <text x="42" y="1810" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">Emit reads [meta, mate1, mate2], classification from classification.txt, one summary TSV, a gzipped audit, 2 tables (.tbl.gz) and 2 logs.</text>
+    <text x="42" y="1830" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">Audit pair number, original headers, observed calls, group and reason. output_id is set only for A/B. Retained = A + B + passthrough.</text>
+    <text x="42" y="1850" font-family="Arial, Helvetica, sans-serif" font-size="15.5" font-weight="normal" text-anchor="start" fill="#18333D">Summary percentages use 3 decimals. Initial status = mixed. Emit Infernal, Python and SeqKit versions to the versions topic.</text>
+  </g>
+  <g id="caller">
+    <title>Calling pipeline</title>
+    <rect x="28" y="1891" width="1044" height="67" rx="8" fill="#FFFFFF" stroke="#91AEAA" stroke-width="1.3" />
+    <text x="42" y="1915" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#18333D">Calling pipeline</text>
+    <text x="958.609375" y="1914" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#405A63">README 206–228</text>
+    <text x="42" y="1934" font-family="Arial, Helvetica, sans-serif" font-size="15.3" font-weight="normal" text-anchor="start" fill="#18333D">Send detector-mixed samples here. Use the returned status, reshape reads to [meta, [R1, R2]], and preserve detector calls for other samples.</text>
+  </g>
+  <text x="28" y="1981" font-family="Arial, Helvetica, sans-serif" font-size="15.1" font-weight="normal" text-anchor="start" fill="#405A63">P = resolved output prefix. FASTQ labels omit P. and may omit .fastq.gz. NF = main.nf. PY = resources/usr/bin/classify_read_pairs.py.</text>
+  <text x="28" y="2003" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#405A63">ENV = environment.yml. Source line ranges in the PDF link to the audited revision.</text>
+  <text x="1072" y="2003" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="end" fill="#10665F">Source revision 65e9576</text>
+</svg>
