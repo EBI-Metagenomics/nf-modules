@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check whether the forward-strand percentage of the requested R1 reads falls inside the mixed range.
+"""Check whether the forward percentage among R1 reads with accepted hits falls inside the mixed range.
 
 The input is the cmsearch tblout of the first N R1 reads. The reads must be in a FASTA file with
 the record number as the ID (1, 2, 3, ...), so that repeated FASTQ names count independently.
@@ -7,12 +7,12 @@ the record number as the ID (1, 2, 3, ...), so that repeated FASTQ names count i
 
 import argparse
 import csv
+import logging
 import sys
 from collections import defaultdict
 from collections.abc import Iterable
 from fractions import Fraction
 from pathlib import Path
-import logging
 
 
 def count_reads(fasta: Path) -> int:
@@ -21,24 +21,17 @@ def count_reads(fasta: Path) -> int:
         return sum(1 for line in reads if line.startswith(">"))
 
 
-
-
 def classify_reads(
-    hits: Iterable[str], tested_reads_count: int, requested_reads_count: int, min_forward_pct: str, max_forward_pct: str) -> tuple[int, int, int, Fraction, str]:
-    
-    """Classify reads using an inclusive range of forward percentages."""
-    min_forward = Fraction(min_forward_pct)
-    max_forward = Fraction(max_forward_pct)
-
-
-def classify_reads(
-    hits: Iterable[str], tested_reads_count: int, requested_reads_count: int, min_forward_pct: str, max_forward_pct: str, min_hit_pct: str) -> tuple[int, int, int, Fraction, str]:
+    hits: Iterable[str],
+    tested_reads_count: int,
+    min_forward: Fraction,
+    max_forward: Fraction,
+    min_hit: Fraction,
+) -> tuple[int | None, int | None, int, Fraction | None, str]:
     """Require sufficient accepted hits, then classify the forward percentage."""
-    min_forward = Fraction(min_forward_pct)
-    max_forward = Fraction(max_forward_pct)
-    min_hit = Fraction(min_hit_pct)
 
     best = defaultdict(dict)
+
     for line in hits:
         line = line.strip()
         if line.startswith("#") or not line:
@@ -47,10 +40,9 @@ def classify_reads(
 
         # example cmsearch --tblout row:
         # 3 - 5S_rRNA RF00001 hmm 3 118 3 115 + - 6 0.68 0.1 77.8 1.8e-19 ! -
-        # number of columns: 0-17, 17th being target description, but we don't use that info; could be 18 as well.
-        # fields[9] is strand: the model matches the read in it's forward (+) or reverse (-) orientation.
-        # fields[16] is inclusion flag: the hit passed the inclusion threshold. 
-        
+        # The last field we use is the inclusion flag at index 16. The target description follows it.
+        # fields[9] is the strand on which the model matches the read (+ or -).
+
         if len(fields) < 17 or fields[9] not in ("+", "-"):
             raise ValueError(f"Unexpected cmsearch tblout row: {line.rstrip()}")
 
@@ -71,6 +63,15 @@ def classify_reads(
         elif strand not in best[read_id] or score > best[read_id][strand]:
             best[read_id][strand] = score
 
+    hit_reads_count = len(best)
+    no_hit_count = tested_reads_count - hit_reads_count
+
+    if tested_reads_count == 0:
+        return None, None, no_hit_count, None, "no_hits"
+
+    if 100 * hit_reads_count <= min_hit * tested_reads_count:
+        return None, None, no_hit_count, None, "insufficient_hits"
+
     forward_readscount = reverse_readscount = 0
     for scores in best.values():
         # A missing strand ranks below every reported bit score.
@@ -81,23 +82,12 @@ def classify_reads(
         elif minus > plus:
             reverse_readscount += 1
 
-    resolved = forward_readscount + reverse_readscount
-    hit_reads_count = len(best)
-    hit_percent = Fraction(100 * hit_reads_count, requested_reads_count)
-    forward_percent = Fraction(100 * forward_readscount, requested_reads_count)
+    if forward_readscount + reverse_readscount == 0:
+        return 0, 0, no_hit_count, None, "no_resolved_hits"
 
-    if not best:
-        classification = "no_hits"
-    elif hit_percent < min_hit:
-        classification = "insufficient_hits"
-    elif not resolved:
-        # Accepted hits exist, but all hit-bearing reads have tied strand scores.
-        classification = "no_resolved_hits"
-    else:
-        mixed = min_forward <= forward_percent <= max_forward
-        classification = "mixed" if mixed else "not_mixed"
-
-    no_hit_count = tested_reads_count - len(best)
+    forward_percent = Fraction(100 * forward_readscount, hit_reads_count)
+    mixed = min_forward <= forward_percent <= max_forward
+    classification = "mixed" if mixed else "not_mixed"
 
     return (
         forward_readscount,
@@ -105,8 +95,7 @@ def classify_reads(
         no_hit_count,
         forward_percent,
         classification,
-    )    
-
+    )
 
 
 def parse_args() -> argparse.Namespace:
@@ -125,7 +114,7 @@ def parse_args() -> argparse.Namespace:
         required=True,
         type=Path,
         help="Path to the cmsearch --tblout results file to read",
-    )    
+    )
     parser.add_argument(
         "--cm-database",
         required=True,
@@ -136,9 +125,8 @@ def parse_args() -> argparse.Namespace:
         "--sampled-reads",
         type=int,
         default=2500,
-        help="Number of R1 reads requested and denominator for the forward percentage (default: 2500)",
+        help="Number of R1 reads requested (default: 2500)",
     )
-
 
     parser.add_argument(
         "--min-forward-pct",
@@ -155,7 +143,7 @@ def parse_args() -> argparse.Namespace:
         "--min-hit-pct",
         default="50",
         help=(
-            "Minimum percentage of requested reads with at least one accepted cmsearch hit, inclusive (default: 50)"
+            "Continue only when the percentage of tested R1 reads with an accepted Rfam hit exceeds this cutoff (default: 50)."
         ),
     )
 
@@ -171,8 +159,7 @@ def parse_args() -> argparse.Namespace:
 
     if not 0 <= min_forward <= max_forward <= 100:
         parser.error(
-            "Percentages must satisfy "
-            "0 <= min-forward-pct <= max-forward-pct <= 100"
+            "Percentages must satisfy 0 <= min-forward-pct <= max-forward-pct <= 100"
         )
 
     # validation
@@ -186,6 +173,11 @@ def parse_args() -> argparse.Namespace:
 
     if args.sampled_reads < 1:
         parser.error("--sampled-reads must be positive")
+
+    args.min_forward = min_forward
+    args.max_forward = max_forward
+    args.min_hit = min_hit
+
     return args
 
 
@@ -203,32 +195,48 @@ def main() -> None:
         ) = classify_reads(
             hits=hits,
             tested_reads_count=tested_reads_count,
-            requested_reads_count=args.sampled_reads,
-            
-            min_forward_pct=args.min_forward_pct,
-            max_forward_pct=args.max_forward_pct,
-            min_hit_pct=args.min_hit_pct,
+            min_forward=args.min_forward,
+            max_forward=args.max_forward,
+            min_hit=args.min_hit,
         )
 
-    # Calculating the minimum percentage of reads with hits
     hit_reads_count = tested_reads_count - no_hit_count
-    hit_percent = Fraction(100 * hit_reads_count, args.sampled_reads)
+    hit_pct_text = ""
+    if tested_reads_count:
+        hit_pct_text = f"{100 * hit_reads_count / tested_reads_count:.3f}"
+
+    resolved = None
+    if forward_readscount is not None and reverse_readscount is not None:
+        resolved = forward_readscount + reverse_readscount
+
+    forward_pct_text = ""
+    if forward_percent is not None:
+        forward_pct_text = f"{float(forward_percent):.3f}"
+
+    report = classification.replace("_", " ")
+    if classification == "insufficient_hits":
+        classification = "not_mixed"
+        report = (
+            f"not mixed: insufficient hits "
+            f"(≤{args.min_hit_pct}% of tested R1 reads had Rfam hits)"
+        )
 
     row = {
         "sample": args.sample,
         "cm_database": args.cm_database,
         "reads_requested": args.sampled_reads,
         "reads_tested": tested_reads_count,
-        "resolved": forward_readscount + reverse_readscount,
+        "resolved": resolved,
         "forward": forward_readscount,
         "reverse": reverse_readscount,
         "no_hit": no_hit_count,
-        "forward_pct_of_requested": f"{float(forward_percent):.3f}",
+        "forward_pct_of_hit_reads": forward_pct_text,
         "min_forward_pct": args.min_forward_pct,
         "max_forward_pct": args.max_forward_pct,
         "hit_reads": hit_reads_count,
-        "hit_pct_of_requested": f"{float(hit_percent):.3f}",
+        "hit_pct_of_tested": hit_pct_text,
         "min_hit_pct": args.min_hit_pct,
+        "report": report,
         "classification": classification,
     }
 
@@ -237,7 +245,6 @@ def main() -> None:
     )
     writer.writeheader()
     writer.writerow(row)
-
 
 
 if __name__ == "__main__":

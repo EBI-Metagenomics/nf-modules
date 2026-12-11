@@ -38,7 +38,7 @@ process READSORIENTATIONCHECK {
         | seqkit replace -p '^.+\$' -r '{nr}' \\
         > sampled_reads.fa
 
-    if [ -s reads.fa ]; then
+    if [ -s sampled_reads.fa ]; then
         cmsearch \\
             --cpu ${task.cpus} \\
             --noali \\
@@ -48,7 +48,7 @@ process READSORIENTATIONCHECK {
             -o /dev/null \\
             --tblout ${prefix}.cmsearch.tbl \\
             ${covariance_model} \\
-            reads.fa
+            sampled_reads.fa
     else
         # An empty FASTQ has no hits to parse
         touch ${prefix}.cmsearch.tbl
@@ -56,7 +56,7 @@ process READSORIENTATIONCHECK {
 
     check_r1_orientation.py \\
         --sample ${prefix} \\
-        --fasta reads.fa \\
+        --fasta sampled_reads.fa \\
         --cmsearch-hits-tblout ${prefix}.cmsearch.tbl \\
         --cm-database ${covariance_model} \\
         --sampled-reads ${n_reads} \\

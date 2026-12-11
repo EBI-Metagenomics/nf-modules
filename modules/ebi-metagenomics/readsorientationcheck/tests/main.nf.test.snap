@@ -7,7 +7,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.orientation.tsv:md5,e4bb431d9f8e4d41664e57fc7b69ef12"
+                    "test.orientation.tsv:md5,1e7a7a68722bbffde547302b482ad11a"
                 ]
             ],
             [
@@ -65,7 +65,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-11T18:15:29.163722",
+        "timestamp": "2026-12-10T13:16:15.572624",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -186,7 +186,7 @@
                         "id": "test",
                         "single_end": true
                     },
-                    "test.orientation.tsv:md5,f362cccca9f14df97b849722d25c9f18"
+                    "test.orientation.tsv:md5,32ec87775d344a911f5f79125c265701"
                 ]
             ],
             [
@@ -244,7 +244,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-11T18:15:32.819737",
+        "timestamp": "2026-12-10T13:16:36.390088",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -258,7 +258,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.orientation.tsv:md5,f362cccca9f14df97b849722d25c9f18"
+                    "test.orientation.tsv:md5,32ec87775d344a911f5f79125c265701"
                 ]
             ],
             [
@@ -316,7 +316,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-11T18:15:25.569737",
+        "timestamp": "2026-12-10T13:15:16.847243",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

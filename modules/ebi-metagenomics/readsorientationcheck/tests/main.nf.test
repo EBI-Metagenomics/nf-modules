@@ -118,6 +118,46 @@ nextflow_process {
         }
     }
 
+    // coverage.fastq contains one no-hit read, one forward read, then one reverse read.
+    // tied.fastq contains a hit followed by its reverse complement in the same read.
+    def lowCoverageReport = "not mixed: insufficient hits (≤50% of tested R1 reads had Rfam hits)"
+    def cases = [
+        [name: "empty input", fastq: "empty", limit: 2500, call: "no_hits",
+         expected: [reads_tested: "0", hit_reads: "0", hit_pct_of_tested: "", resolved: "", forward_pct_of_hit_reads: "", report: "no hits"]],
+        [name: "no accepted hits", fastq: "coverage", limit: 1, call: "not_mixed",
+         expected: [reads_tested: "1", hit_reads: "0", hit_pct_of_tested: "0.000", resolved: "", forward_pct_of_hit_reads: "", report: lowCoverageReport]],
+        [name: "exactly 50 percent hits skips orientation", fastq: "coverage", limit: 2, call: "not_mixed",
+         expected: [reads_tested: "2", hit_reads: "1", hit_pct_of_tested: "50.000", resolved: "", forward_pct_of_hit_reads: "", report: lowCoverageReport]],
+        [name: "short input with sufficient hits", fastq: "coverage", limit: 2500, call: "mixed",
+         expected: [reads_tested: "3", hit_reads: "2", hit_pct_of_tested: "66.667", forward: "1", reverse: "1", forward_pct_of_hit_reads: "50.000", report: "mixed"]],
+        [name: "equal best scores on both strands", fastq: "tied", limit: 2500, call: "no_resolved_hits",
+         expected: [reads_tested: "1", hit_reads: "1", hit_pct_of_tested: "100.000", forward: "0", reverse: "0", resolved: "0", forward_pct_of_hit_reads: "", report: "no resolved hits"]],
+    ]
+    cases.each { example ->
+        test("single-end - ${example.name}") {
+            when {
+                process {
+                    """
+                    input[0] = [[id:'test', single_end:true], file("${moduleDir}/tests/data/${example.fastq}.fastq", checkIfExists: true)]
+                    input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                    input[2] = ${example.limit}
+                    """
+                }
+            }
+            then {
+                assert process.success
+                assert process.out.classification[0][1] == example.call
+                def lines = path(process.out.tsv[0][1]).text.readLines()
+                assert lines.size() == 2
+                def row = [lines[0].split("\\t"), lines[1].split("\\t", -1)].transpose().collectEntries()
+                assert row.classification == example.call
+                example.expected.each { column, expectedValue ->
+                    assert row[column] == expectedValue
+                }
+            }
+        }
+    }
+
     test("paired-end - stub") {
 
         options "-stub"
