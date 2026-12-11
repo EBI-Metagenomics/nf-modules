@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check whether the forward percentage among R1 reads with accepted hits falls inside the mixed range.
 
-The input is the cmsearch tblout of the first N R1 reads. The reads must be in a FASTA file with
-the record number as the ID (1, 2, 3, ...), so that repeated FASTQ names count independently.
+The inputs are the sampled R1 reads in FASTA format and their cmsearch tblout.
+Each target name is the original read ID up to the first whitespace.
 """
 
 import argparse
@@ -15,15 +15,25 @@ from fractions import Fraction
 from pathlib import Path
 
 
-def count_reads(fasta: Path) -> int:
-    """Count the FASTA records that were searched."""
+def sampled_read_ids(fasta: Path) -> set[str]:
+    """Read the unique target names from the FASTA searched by cmsearch."""
+    read_ids = set()
     with fasta.open() as reads:
-        return sum(1 for line in reads if line.startswith(">"))
+        for header in reads:
+            if header.startswith(">"):
+                fields = header[1:].split(maxsplit=1)
+                if not fields:
+                    raise ValueError("Missing read ID in sampled FASTA")
+                read_id = fields[0]
+                if read_id in read_ids:
+                    raise ValueError(f"Duplicate read ID in sampled FASTA: {read_id}")
+                read_ids.add(read_id)
+    return read_ids
 
 
 def classify_reads(
     hits: Iterable[str],
-    tested_reads_count: int,
+    read_ids: set[str],
     min_forward: Fraction,
     max_forward: Fraction,
     min_hit: Fraction,
@@ -39,7 +49,7 @@ def classify_reads(
         fields = line.split()
 
         # example cmsearch --tblout row:
-        # 3 - 5S_rRNA RF00001 hmm 3 118 3 115 + - 6 0.68 0.1 77.8 1.8e-19 ! -
+        # read3 - 5S_rRNA RF00001 hmm 3 118 3 115 + - 6 0.68 0.1 77.8 1.8e-19 ! -
         # The last field we use is the inclusion flag at index 16. The target description follows it.
         # fields[9] is the strand on which the model matches the read (+ or -).
 
@@ -55,14 +65,14 @@ def classify_reads(
             continue
 
         # fields[0] is the read name, fields[9] is strand, fields[14] is bit score for this hit
-        read_id, strand, score = int(fields[0]), fields[9], float(fields[14])
-        if not 1 <= read_id <= tested_reads_count:
+        read_id, strand, score = fields[0], fields[9], float(fields[14])
+        if read_id not in read_ids:
             raise ValueError(f"Unexpected target ID in cmsearch output: {read_id}")
-        if read_id not in best:
-            best[read_id][strand] = score
-        elif strand not in best[read_id] or score > best[read_id][strand]:
-            best[read_id][strand] = score
+        scores = best[read_id]
+        if strand not in scores or score > scores[strand]:
+            scores[strand] = score
 
+    tested_reads_count = len(read_ids)
     hit_reads_count = len(best)
     no_hit_count = tested_reads_count - hit_reads_count
 
@@ -107,7 +117,7 @@ def parse_args() -> argparse.Namespace:
         "--fasta",
         required=True,
         type=Path,
-        help="FASTA of the reads searched by cmsearch, with record numbers as IDs",
+        help="FASTA of the reads searched by cmsearch, with their original R1 IDs",
     )
     parser.add_argument(
         "--cmsearch-hits-tblout",
@@ -183,7 +193,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    tested_reads_count = count_reads(args.fasta)
+    read_ids = sampled_read_ids(args.fasta)
 
     with args.cmsearch_hits_tblout.open() as hits:
         (
@@ -194,12 +204,13 @@ def main() -> None:
             classification,
         ) = classify_reads(
             hits=hits,
-            tested_reads_count=tested_reads_count,
+            read_ids=read_ids,
             min_forward=args.min_forward,
             max_forward=args.max_forward,
             min_hit=args.min_hit,
         )
 
+    tested_reads_count = len(read_ids)
     hit_reads_count = tested_reads_count - no_hit_count
     hit_pct_text = ""
     if tested_reads_count:

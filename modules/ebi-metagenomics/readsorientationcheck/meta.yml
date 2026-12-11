@@ -48,6 +48,7 @@ input:
         description: |
           FASTQ file(s), plain or gzip. For paired-end data, give [R1, R2]; the module screens R1 only.
           Use the raw reads, before trimming, sorting or merging.
+          Each sampled R1 read must have a unique ID (the first word of the FASTQ header after @).
         pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
         ontologies:
           - edam: "http://edamontology.org/format_1930" # FASTQ
@@ -87,7 +88,7 @@ output:
           description: Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`
       - "*.cmsearch.tbl.gz":
           type: file
-          description: cmsearch --tblout table for the searched reads. The target IDs are the read numbers (1 to N).
+          description: cmsearch --tblout table for the searched reads. Target names are the original R1 read IDs.
           pattern: "*.cmsearch.tbl.gz"
           ontologies: []
   classification:

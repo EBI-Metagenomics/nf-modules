@@ -32,11 +32,8 @@ process READSORIENTATIONCHECK {
     def r1 = reads instanceof List ? reads[0] : reads
     """
     # Take the first ${n_reads} R1 reads as FASTA.
-    # Number each read so even repeated FASTQ names count independently.
     seqkit head -n ${n_reads} ${r1} \\
-        | seqkit fq2fa \\
-        | seqkit replace -p '^.+\$' -r '{nr}' \\
-        > sampled_reads.fa
+        | seqkit fq2fa > sampled_reads.fa
 
     if [ -s sampled_reads.fa ]; then
         cmsearch \\

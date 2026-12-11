@@ -158,6 +158,22 @@ nextflow_process {
         }
     }
 
+    test("single-end - two sampled records with the same read ID") {
+        when {
+            process {
+                """
+                input[0] = [[id:'test', single_end:true], file("${moduleDir}/tests/data/duplicate_ids.fastq", checkIfExists: true)]
+                input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                input[2] = 2
+                """
+            }
+        }
+        then {
+            assert process.failed
+            assert process.errorReport.contains("Duplicate read ID in sampled FASTA: read7")
+        }
+    }
+
     test("paired-end - stub") {
 
         options "-stub"
