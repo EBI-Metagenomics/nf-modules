@@ -7,3 +7,4 @@ dependencies:
   - bioconda::infernal=1.1.5
   - bioconda::seqkit=2.14.0
   - conda-forge::python=3.12
+  - conda-forge::gzip=1.15

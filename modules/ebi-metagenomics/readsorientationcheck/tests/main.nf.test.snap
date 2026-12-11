@@ -53,7 +53,7 @@
                     [
                         "READSORIENTATIONCHECK",
                         "python",
-                        "3.15.0"
+                        "3.12.16"
                     ]
                 ],
                 "versions_seqkit": [
@@ -65,7 +65,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-10T13:16:15.572624",
+        "timestamp": "2026-12-11T09:43:11.738075",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -119,7 +119,7 @@
                     [
                         "READSORIENTATIONCHECK",
                         "python",
-                        "3.15.0"
+                        "3.12.16"
                     ]
                 ],
                 "classification": [
@@ -160,7 +160,7 @@
                     [
                         "READSORIENTATIONCHECK",
                         "python",
-                        "3.15.0"
+                        "3.12.16"
                     ]
                 ],
                 "versions_seqkit": [
@@ -172,7 +172,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-11T18:15:36.175374",
+        "timestamp": "2026-12-11T09:43:28.677315",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -232,7 +232,7 @@
                     [
                         "READSORIENTATIONCHECK",
                         "python",
-                        "3.15.0"
+                        "3.12.16"
                     ]
                 ],
                 "versions_seqkit": [
@@ -244,7 +244,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-10T13:16:36.390088",
+        "timestamp": "2026-12-11T09:43:14.197528",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -304,7 +304,7 @@
                     [
                         "READSORIENTATIONCHECK",
                         "python",
-                        "3.15.0"
+                        "3.12.16"
                     ]
                 ],
                 "versions_seqkit": [
@@ -316,7 +316,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-10T13:15:16.847243",
+        "timestamp": "2026-12-11T09:43:09.279571",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

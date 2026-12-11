@@ -5,8 +5,8 @@ process READSORIENTATIONCHECK {
     conda "${moduleDir}/environment.yml"
 
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'oras://community.wave.seqera.io/library/infernal_seqkit_python:a8730f828bc4151e' :
-        'community.wave.seqera.io/library/infernal_seqkit_python:9fddb07b0b9b76de' }"
+        'oras://community.wave.seqera.io/library/infernal_seqkit_python_gzip:8781c2ce35f2cd15' :
+        'community.wave.seqera.io/library/infernal_seqkit_python_gzip:550569d73ddc18a2' }"
 
     input:
     tuple val(meta), path(reads)
