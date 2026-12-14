@@ -1,0 +1,205 @@
+nextflow_process {
+
+    name "Test Process READSORIENTATIONCHECK"
+    script "../main.nf"
+    process "READSORIENTATIONCHECK"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_ebimetagenomics"
+    tag "readsorientationcheck"
+
+    // The FASTQ fixtures are plain text so they are easy to inspect.
+    // Raw reads are usually gzip-compressed, so the paired-end tests compress the fixtures first.
+    def gzipFixture = { String fastq, Object targetDir ->
+        def gz = new File(targetDir.toString(), new File(fastq).name + ".gz")
+        gz.parentFile.mkdirs()
+        new java.util.zip.GZIPOutputStream(new FileOutputStream(gz)).withStream { it << new File(fastq).bytes }
+        return gz.path
+    }
+
+    test("paired-end - mixed") {
+
+        when {
+            def r1 = gzipFixture("${moduleDir}/tests/data/mixed_1.fastq", outputDir)
+            def r2 = gzipFixture("${moduleDir}/tests/data/mixed_2.fastq", outputDir)
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file("${r1}", checkIfExists: true),
+                        file("${r2}", checkIfExists: true)
+                    ]
+                ]
+                input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                input[2] = 24
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.classification[0][1] == "mixed" },
+                { assert snapshot(
+                    process.out.tsv,
+                    process.out.classification,
+                    // The comment lines of the table have the run date and directory
+                    path(process.out.cmsearch_tbl[0][1]).linesGzip.findAll { !it.startsWith('#') },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("paired-end - not mixed") {
+
+        when {
+            def r1 = gzipFixture("${moduleDir}/tests/data/not_mixed_1.fastq", outputDir)
+            def r2 = gzipFixture("${moduleDir}/tests/data/not_mixed_2.fastq", outputDir)
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file("${r1}", checkIfExists: true),
+                        file("${r2}", checkIfExists: true)
+                    ]
+                ]
+                input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                input[2] = 24
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.classification[0][1] == "not_mixed" },
+                { assert snapshot(
+                    process.out.tsv,
+                    process.out.classification,
+                    // The comment lines of the table have the run date and directory
+                    path(process.out.cmsearch_tbl[0][1]).linesGzip.findAll { !it.startsWith('#') },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("single-end - mixed") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file("${moduleDir}/tests/data/mixed_1.fastq", checkIfExists: true)
+                ]
+                input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                input[2] = 24
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.classification[0][1] == "mixed" },
+                { assert snapshot(
+                    process.out.tsv,
+                    process.out.classification,
+                    // The comment lines of the table have the run date and directory
+                    path(process.out.cmsearch_tbl[0][1]).linesGzip.findAll { !it.startsWith('#') },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    // coverage.fastq contains one no-hit read, one forward read, then one reverse read.
+    // tied.fastq contains a hit followed by its reverse complement in the same read.
+    def lowCoverageReport = "not mixed: insufficient hits (≤50% of tested R1 reads had Rfam hits)"
+    def cases = [
+        [name: "empty input", fastq: "empty", limit: 2500, call: "no_hits",
+         expected: [reads_tested: "0", hit_reads: "0", hit_pct_of_tested: "", resolved: "", forward_pct_of_hit_reads: "", report: "no hits"]],
+        [name: "no accepted hits", fastq: "coverage", limit: 1, call: "not_mixed",
+         expected: [reads_tested: "1", hit_reads: "0", hit_pct_of_tested: "0.000", resolved: "", forward_pct_of_hit_reads: "", report: lowCoverageReport]],
+        [name: "exactly 50 percent hits skips orientation", fastq: "coverage", limit: 2, call: "not_mixed",
+         expected: [reads_tested: "2", hit_reads: "1", hit_pct_of_tested: "50.000", resolved: "", forward_pct_of_hit_reads: "", report: lowCoverageReport]],
+        [name: "short input with sufficient hits", fastq: "coverage", limit: 2500, call: "mixed",
+         expected: [reads_tested: "3", hit_reads: "2", hit_pct_of_tested: "66.667", forward: "1", reverse: "1", forward_pct_of_hit_reads: "50.000", report: "mixed"]],
+        [name: "equal best scores on both strands", fastq: "tied", limit: 2500, call: "no_resolved_hits",
+         expected: [reads_tested: "1", hit_reads: "1", hit_pct_of_tested: "100.000", forward: "0", reverse: "0", resolved: "0", forward_pct_of_hit_reads: "", report: "no resolved hits"]],
+    ]
+    cases.each { example ->
+        test("single-end - ${example.name}") {
+            when {
+                process {
+                    """
+                    input[0] = [[id:'test', single_end:true], file("${moduleDir}/tests/data/${example.fastq}.fastq", checkIfExists: true)]
+                    input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                    input[2] = ${example.limit}
+                    """
+                }
+            }
+            then {
+                assert process.success
+                assert process.out.classification[0][1] == example.call
+                def lines = path(process.out.tsv[0][1]).text.readLines()
+                assert lines.size() == 2
+                def row = [lines[0].split("\\t"), lines[1].split("\\t", -1)].transpose().collectEntries()
+                assert row.classification == example.call
+                example.expected.each { column, expectedValue ->
+                    assert row[column] == expectedValue
+                }
+            }
+        }
+    }
+
+    test("single-end - two sampled records with the same read ID") {
+        when {
+            process {
+                """
+                input[0] = [[id:'test', single_end:true], file("${moduleDir}/tests/data/duplicate_ids.fastq", checkIfExists: true)]
+                input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                input[2] = 2
+                """
+            }
+        }
+        then {
+            assert process.failed
+            assert process.errorReport.contains("Duplicate read ID in sampled FASTA: read7")
+        }
+    }
+
+    test("paired-end - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file("${moduleDir}/tests/data/mixed_1.fastq", checkIfExists: true),
+                        file("${moduleDir}/tests/data/mixed_2.fastq", checkIfExists: true)
+                    ]
+                ]
+                input[1] = file("${moduleDir}/tests/data/RF00001.cm", checkIfExists: true)
+                input[2] = 24
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+}
