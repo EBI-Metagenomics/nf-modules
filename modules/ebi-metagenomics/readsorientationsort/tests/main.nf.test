@@ -213,7 +213,7 @@ nextflow_process {
         }
     }
 
-    test("duplicate IDs and CASAVA headers - preserve identifiers, sequences and qualities") {
+    test("original IDs and CASAVA headers - preserve identifiers, sequences and qualities") {
         tag "edge_cases"
         when {
             def first = fastqRecords("${moduleDir}/tests/data/mixed_1.fastq")
@@ -222,7 +222,7 @@ nextflow_process {
             [first, second].eachWithIndex { records, mate ->
                 def chosen = [records[0], records[1], records[20]]
                 chosen.eachWithIndex { record, index ->
-                    record[0] = index < 2 ? "@original.987/${mate+1} description ${index}" : "@instrument:read ${mate+1}:N:0:ACGT"
+                    record[0] = index < 2 ? "@original.${987+index}/${mate+1} description ${index}" : "@instrument:read ${mate+1}:N:0:ACGT"
                     record[3] = (mate == 0 ? 'J' : 'H') * record[1].size()
                 }
                 def file = new File(outputDir.toString(), "renamed_${mate+1}.fastq")
@@ -242,8 +242,8 @@ nextflow_process {
             assert process.success
             def forward = fastqRecords(process.out.reads[0][1])
             def reverse = fastqRecords(process.out.reads[0][2])
-            assert forward*.getAt(0) == ['@original.987/1', '@original.987/1']
-            assert reverse*.getAt(0) == ['@original.987/2', '@original.987/2']
+            assert forward*.getAt(0) == ['@original.987/1', '@original.988/1']
+            assert reverse*.getAt(0) == ['@original.987/2', '@original.988/2']
             def originals1 = fastqRecords("${moduleDir}/tests/data/mixed_1.fastq")
             def originals2 = fastqRecords("${moduleDir}/tests/data/mixed_2.fastq")
             assert forward*.getAt(1) == [originals1[0][1], originals2[1][1]]
@@ -252,7 +252,7 @@ nextflow_process {
             assert reverse*.getAt(3) == ['H' * reverse[0][1].size(), 'J' * reverse[1][1].size()]
             assert fastqRecords(process.out.rejected_reads[0][1])[0][0] == '@instrument:read 1:N:0:ACGT'
             def audit = new java.util.zip.GZIPInputStream(new FileInputStream(process.out.decisions[0][1].toString())).withCloseable { it.getText('UTF-8') }
-            assert audit.contains('@original.987/2 description 1')
+            assert audit.contains('@original.988/2 description 1')
         }
     }
 

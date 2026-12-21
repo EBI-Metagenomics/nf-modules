@@ -5,7 +5,6 @@ import argparse
 import csv
 import gzip
 import re
-from array import array
 from collections import Counter
 from contextlib import ExitStack
 from itertools import zip_longest
@@ -27,31 +26,29 @@ def read_name(header: str, mate: int) -> str:
     return name
 
 
-def read_calls(table: Path, pair_count: int) -> list[str]:
-    """Return one strand call per input pair from a single mate's cmsearch table.
+def read_calls(table: Path, mate: int) -> dict[str, str]:
+    """Return included strand calls keyed by the original pair ID.
 
     Only hits marked ! meet the inclusion threshold. Opposite strands tied at
     the best bit score give a tie, regardless of the order of models or hits.
     """
-    calls = ["no_hit"] * pair_count
-    best_scores = array("d", [float("-inf")]) * pair_count
+    calls = {}
+    best_scores = {}
+    suffix = f"/{mate}"
     with table.open() as rows:
         for line in rows:
-            if line.startswith("#") or not line.strip():
-                continue
             fields = line.split(maxsplit=17)
-            if fields[16] != "!":
+            # Check the inclusion column because a FASTQ ID can itself start with '#'.
+            if len(fields) < 17 or fields[16] != "!" or fields[9] not in ("+", "-"):
                 continue
-            number = int(fields[0])
-            if not 1 <= number <= pair_count:
-                raise ValueError(f"cmsearch target outside input pair range: {number}")
-            index = number - 1
+            name = fields[0].removesuffix(suffix)
             strand, score = fields[9], float(fields[14])
-            if score > best_scores[index]:
-                best_scores[index] = score
-                calls[index] = strand
-            elif score == best_scores[index] and strand != calls[index]:
-                calls[index] = "tie"
+            best = best_scores.get(name)
+            if best is None or score > best:
+                best_scores[name] = score
+                calls[name] = strand
+            elif score == best and strand != calls[name]:
+                calls[name] = "tie"
     return calls
 
 
@@ -75,15 +72,15 @@ def choose_pair(first: str, second: str, policy: str) -> tuple[str, str]:
 def classify(args: argparse.Namespace) -> None:
     """Use R1 hit coverage to decide whether to pass through or sort the pairs.
 
-    Each search table supplies calls indexed by input position, so duplicate
-    read IDs remain independent. Stream the paired records once and record
-    each decision. Below 50% coverage, pass through both original FASTQs.
+    Match each pair to its cmsearch hits by read ID. Stream the paired records
+    once and record each decision. Below 50% coverage, pass through both original FASTQs.
     """
     r1_count = args.r1_count
     if not r1_count:
         raise ValueError("R1 input is empty")
-    r1_calls, r2_calls = (read_calls(table, r1_count) for table in args.hits)
-    r1_hit_count = r1_count - r1_calls.count("no_hit")
+    r1_calls = read_calls(args.hits[0], 1)
+    r2_calls = read_calls(args.hits[1], 2)
+    r1_hit_count = len(r1_calls)
     bypass = 2 * r1_hit_count < r1_count
     counts = Counter(
         dict.fromkeys(
@@ -153,7 +150,8 @@ def classify(args: argparse.Namespace) -> None:
             name = read_name(headers[0], 1)
             if name != read_name(headers[1], 2):
                 raise ValueError(f"Input mate names disagree at pair {number}")
-            first, second = r1_calls[number - 1], r2_calls[number - 1]
+            first = r1_calls.pop(name, "no_hit")
+            second = r2_calls.pop(name, "no_hit")
             if bypass:
                 group, reason = "passthrough", "insufficient_hits"
             else:
@@ -180,6 +178,11 @@ def classify(args: argparse.Namespace) -> None:
                 )
             )
 
+    for calls in (r1_calls, r2_calls):
+        if calls:
+            raise ValueError(
+                f"cmsearch target absent from input FASTQs: {next(iter(calls))}"
+            )
     counts["input_pairs"] = r1_count
     counts["retained_pairs"] = r1_count - counts["rejected_pairs"]
     if not counts["retained_pairs"]:

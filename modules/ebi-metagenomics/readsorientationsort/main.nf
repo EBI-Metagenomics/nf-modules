@@ -39,9 +39,8 @@ process READSORIENTATIONSORT {
 
     for mate in 1 2; do
         seqkit fx2tab -j ${task.cpus} "\${reads[mate-1]}" -o "R\${mate}.tsv"
-        # Only the search targets need unique names, because FASTQ IDs can repeat.
         awk -F '\\t' -v mate="\$mate" '
-            { print ">" NR; print \$(NF-1) }
+            { print ">" \$1; print \$(NF-1) }
             END { if (mate == 1) print NR > "R1.count" }
         ' "R\${mate}.tsv" > "R\${mate}.fasta"
         cmsearch --cpu ${task.cpus} --noali --hmmonly --cut_ga ${args} \\
