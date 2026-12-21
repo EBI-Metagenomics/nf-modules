@@ -36,14 +36,15 @@ nextflow_process {
         return [keys, values].transpose().collectEntries()
     }
 
-    test("mixed paired-end - gzip inputs, complete FASTA searches and both groups") {
+    test("mixed paired-end - gzip inputs, model directory and both groups") {
         when {
             def r1 = gzipFixture("${moduleDir}/tests/data/mixed_1.fastq", outputDir)
             def r2 = gzipFixture("${moduleDir}/tests/data/mixed_2.fastq", outputDir)
             process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${r1}'), file('${r2}')]]
-                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[1] = file('${moduleDir}/tests/data', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -60,13 +61,6 @@ nextflow_process {
             assert row.retained_pairs == '20'
             assert row.rejected_pairs == '4'
             assert row.no_hits == '4'
-            assert process.out.cmsearch_tbl[0][1].size() == 2
-            def logs = process.out.logs[0][1].collect { new File(it.toString()).text }
-            assert logs.size() == 2
-            assert logs.every { it.contains('INFERNAL 1.1.5') }
-            assert logs.any { it.contains('tmp/R1.fasta') }
-            assert logs.any { it.contains('tmp/R2.fasta') }
-            assert process.out.cmsearch_tbl[0][1].collect { new File(it.toString()).name }.sort() == ['test.R1.tbl.gz', 'test.R2.tbl.gz']
             def forward = fastqRecords(process.out.reads[0][1])
             def reverse = fastqRecords(process.out.reads[0][2])
             def original1 = fastqRecords("${moduleDir}/tests/data/mixed_1.fastq")
@@ -85,8 +79,6 @@ nextflow_process {
                 assert reverse[index][1] == expectedRv[1]
                 assert reverse[index][3] == expectedRv[3]
             }
-            assert forward == fastqRecords(process.out.a_reads[0][1]) + fastqRecords(process.out.b_reads[0][1])
-            assert reverse == fastqRecords(process.out.a_reads[0][2]) + fastqRecords(process.out.b_reads[0][2])
             assert fastqRecords(process.out.rejected_reads[0][1]) == original1[20..23]
             assert fastqRecords(process.out.rejected_reads[0][2]) == original2[20..23]
             assert process.out.versions_infernal[0][2] == '1.1.5'
@@ -104,6 +96,7 @@ nextflow_process {
                     file('${moduleDir}/tests/data/one_mate_2.fastq', checkIfExists: true)
                 ]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -118,7 +111,7 @@ nextflow_process {
         }
     }
 
-    test("either policy - infer no-hit mates, custom prefix and serial cmsearch") {
+    test("either policy - infer no-hit mates, custom prefix and cmsearch args") {
         config "./either.config"
         when {
             process {
@@ -128,6 +121,7 @@ nextflow_process {
                     file('${moduleDir}/tests/data/one_mate_2.fastq', checkIfExists: true)
                 ]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'either'
                 """
             }
         }
@@ -153,6 +147,7 @@ nextflow_process {
                     file('${moduleDir}/tests/data/no_hits_2.fastq', checkIfExists: true)
                 ]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -170,27 +165,26 @@ nextflow_process {
             assert row.rejected_pairs == '0'
             assert fastqRecords(process.out.reads[0][1]) == fastqRecords("${moduleDir}/tests/data/no_hits_1.fastq")
             assert fastqRecords(process.out.reads[0][2]) == fastqRecords("${moduleDir}/tests/data/no_hits_2.fastq")
-            assert process.out.a_reads.isEmpty()
-            assert process.out.b_reads.isEmpty()
             assert process.out.rejected_reads.isEmpty()
         }
     }
 
-    test("single-end metadata - reject unsupported input") {
+    test("skip a single-end sample and continue with the paired-end sample") {
         when {
             process {
                 """
-                input[0] = [[id: 'test', single_end: true], [
-                    file('${moduleDir}/tests/data/mixed_1.fastq', checkIfExists: true),
-                    file('${moduleDir}/tests/data/mixed_2.fastq', checkIfExists: true)
-                ]]
-                input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[0] = Channel.of(
+                    [[id: 'single', single_end: true], [file('${moduleDir}/tests/data/mixed_1.fastq')]],
+                    [[id: 'paired', single_end: false], [file('${moduleDir}/tests/data/mixed_1.fastq'), file('${moduleDir}/tests/data/mixed_2.fastq')]]
+                )
+                input[1] = file('${moduleDir}/tests/data/RF00001.cm')
+                input[2] = 'both'
                 """
             }
         }
         then {
-            assert !process.success
-            assert process.errorReport.contains('requires paired-end reads')
+            assert process.success
+            assert process.out.reads.collect { it[0].id } == ['paired']
         }
     }
 
@@ -204,19 +198,18 @@ nextflow_process {
                     file('${moduleDir}/tests/data/mixed_2.fastq', checkIfExists: true)
                 ]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
         then {
             assert process.success
-            for (channel in ['reads', 'a_reads', 'b_reads', 'rejected_reads']) {
+            for (channel in ['reads', 'rejected_reads']) {
                 assert fastqRecords(process.out[channel][0][1]).isEmpty()
                 assert fastqRecords(process.out[channel][0][2]).isEmpty()
             }
             assert new File(process.out.tsv[0][1].toString()).exists()
             assert new File(process.out.decisions[0][1].toString()).exists()
-            assert process.out.cmsearch_tbl[0][1].size() == 2
-            assert process.out.logs[0][1].size() == 2
         }
     }
 
@@ -241,6 +234,7 @@ nextflow_process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -262,7 +256,7 @@ nextflow_process {
         }
     }
 
-    test("all A - empty B and rejection FASTQs remain valid") {
+    test("all A - paired outputs and empty rejected FASTQs remain valid") {
         tag "edge_cases"
         when {
             def paths = []
@@ -278,6 +272,7 @@ nextflow_process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -286,8 +281,6 @@ nextflow_process {
             assert summary(process.out.tsv[0][1]).retained_pairs == '1'
             assert fastqRecords(process.out.reads[0][1])[0][0] == '@instrument:read/1'
             assert fastqRecords(process.out.reads[0][2])[0][0] == '@instrument:read/2'
-            assert fastqRecords(process.out.b_reads[0][1]).isEmpty()
-            assert fastqRecords(process.out.b_reads[0][2]).isEmpty()
             assert fastqRecords(process.out.rejected_reads[0][1]).isEmpty()
             assert fastqRecords(process.out.rejected_reads[0][2]).isEmpty()
         }
@@ -304,6 +297,7 @@ nextflow_process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${file.path}'), file('${moduleDir}/tests/data/mixed_2.fastq')]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -325,6 +319,7 @@ nextflow_process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${source}'), file('${moduleDir}/tests/data/mixed_2.fastq')]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -353,6 +348,7 @@ nextflow_process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }
@@ -368,8 +364,6 @@ nextflow_process {
             assert row.rejected_pairs == '0'
             assert row.forward_file == 'test.original_1.fastq.gz'
             assert row.reverse_file == 'test.original_2.fastq.gz'
-            assert process.out.a_reads.isEmpty()
-            assert process.out.b_reads.isEmpty()
             assert process.out.rejected_reads.isEmpty()
             def original1 = new File(outputDir.toString(), 'low_1.fastq.gz')
             def original2 = new File(outputDir.toString(), 'low_2.fastq.gz')
@@ -394,6 +388,7 @@ nextflow_process {
                 """
                 input[0] = [[id: 'test', single_end: false], [file('${paths[0]}'), file('${paths[1]}')]]
                 input[1] = file('${moduleDir}/tests/data/RF00001.cm', checkIfExists: true)
+                input[2] = 'both'
                 """
             }
         }

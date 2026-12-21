@@ -16,7 +16,6 @@ sys.path.insert(0, str(script_dir))
 from classify_read_pairs import (  # noqa: E402
     choose_pair,
     classify,
-    hit_coverage,
     pair_calls,
     read_name,
 )
@@ -107,15 +106,16 @@ class ClassificationTests(unittest.TestCase):
             sample="test",
             pair_policy="both",
             outdir=self.root,
-            r1_names=self.root / "R1.names",
-            r2_names=self.root / "R2.names",
+            r1_count=3,
+            r1=self.root / "R1.tsv",
+            r2=self.root / "R2.tsv",
             hits=self.root / "hits.tbl",
         )
-        self.args.r1_names.write_text(
-            "1/1 original.987/1 note\n2/1 original.987/1 repeated\n3/1 rejected/1 note\n"
+        self.args.r1.write_text(
+            "original.987/1 note\tAC\tJJ\noriginal.987/1 repeated\tAG\tHH\nrejected/1 note\tTT\tFF\n"
         )
-        self.args.r2_names.write_text(
-            "1/2 original.987/2 note\n2/2 original.987/2 repeated\n3/2 rejected/2 note\n"
+        self.args.r2.write_text(
+            "original.987/2 note\tGT\tII\noriginal.987/2 repeated\tCT\tHH\nrejected/2 note\tAA\tGG\n"
         )
         self.args.hits.write_text(
             hit(1, 1, "-") + hit(1, 2, "+") + hit(2, 1, "+") + hit(2, 2, "-")
@@ -123,9 +123,10 @@ class ClassificationTests(unittest.TestCase):
 
     def test_duplicate_original_ids_remain_distinct_pairs(self):
         classify(self.args)
-        self.assertEqual((self.root / "A.ids").read_text(), "2\n")
-        self.assertEqual((self.root / "B.ids").read_text(), "1\n")
-        self.assertEqual((self.root / "rejected.ids").read_text(), "3\n")
+        with gzip.open(self.root / "test.forward_1.fastq.gz", "rt") as output:
+            self.assertEqual(output.read(), "@original.987/1\nAG\n+\nHH\n")
+        with gzip.open(self.root / "B_1.fq.gz", "rt") as output:
+            self.assertEqual(output.read(), "@original.987/1\nGT\n+\nII\n")
         with gzip.open(self.root / "test.pair_decisions.tsv.gz", "rt") as handle:
             rows = list(csv.DictReader(handle, delimiter="\t"))
         self.assertEqual(
@@ -138,22 +139,15 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(summary["rejected_pairs"], "1")
 
     def test_mismatched_mates(self):
-        self.args.r2_names.write_text(
-            self.args.r2_names.read_text().replace("original.987", "other")
+        self.args.r2.write_text(
+            self.args.r2.read_text().replace("original.987", "other")
         )
         with self.assertRaisesRegex(ValueError, "names disagree"):
             classify(self.args)
 
     def test_different_lengths(self):
-        self.args.r2_names.write_text("1/2 original.987/2 note\n")
+        self.args.r2.write_text("original.987/2 note\tGT\tII\n")
         with self.assertRaisesRegex(ValueError, "different lengths"):
-            classify(self.args)
-
-    def test_numbered_headers_must_match_position_and_mate(self):
-        self.args.r1_names.write_text(
-            self.args.r1_names.read_text().replace("1/1 original", "2/1 original", 1)
-        )
-        with self.assertRaisesRegex(ValueError, "numbered read header"):
             classify(self.args)
 
     def test_unknown_hit_target(self):
@@ -178,7 +172,8 @@ class ClassificationTests(unittest.TestCase):
         self.assertTrue(all(row["output_id"] == "" for row in rows))
 
     def test_empty_input(self):
-        for path in (self.args.r1_names, self.args.r2_names, self.args.hits):
+        self.args.r1_count = 0
+        for path in (self.args.r1, self.args.r2, self.args.hits):
             path.write_text("")
         with self.assertRaisesRegex(ValueError, "R1 input is empty"):
             classify(self.args)
@@ -188,10 +183,9 @@ class ClassificationTests(unittest.TestCase):
             return next(csv.DictReader(handle, delimiter="\t"))
 
     def test_below_and_exactly_50_percent(self):
-        for mate, path in ((1, self.args.r1_names), (2, self.args.r2_names)):
-            path.write_text(
-                "".join(f"{n}/{mate} read{n}/{mate}\n" for n in range(1, 5))
-            )
+        self.args.r1_count = 4
+        for mate, path in ((1, self.args.r1), (2, self.args.r2)):
+            path.write_text("".join(f"read{n}/{mate}\tAC\tJJ\n" for n in range(1, 5)))
         for count, expected in ((1, "not_mixed"), (2, "mixed"), (3, "mixed")):
             with self.subTest(r1_reads_with_hits=count):
                 # All R2 reads hit; only the number of R1 hits controls bypass.
@@ -218,16 +212,16 @@ class ClassificationTests(unittest.TestCase):
         self.args.hits.write_text(
             hit(1, 1) * 10 + hit(1, 2, "-") + hit(2, 1, inclusion="?")
         )
-        self.assertEqual(hit_coverage(self.args), (3, 1))
         classify(self.args)
+        self.assertEqual(self.summary()["r1_reads_with_hits"], "1")
         self.assertEqual(self.summary()["classification"], "not_mixed")
 
     def test_tied_orientation_counts_as_a_hit(self):
         self.args.hits.write_text(
             hit(1, 1) + hit(1, 2, "-") + hit(2, 1, "+") + hit(2, 1, "-")
         )
-        self.assertEqual(hit_coverage(self.args), (3, 2))
         classify(self.args)
+        self.assertEqual(self.summary()["r1_reads_with_hits"], "2")
         self.assertEqual(self.summary()["classification"], "mixed")
         self.assertEqual(self.summary()["tied_orientation"], "1")
 
@@ -238,16 +232,16 @@ class ClassificationTests(unittest.TestCase):
 
     def test_low_coverage_does_not_bypass_pair_validation(self):
         self.args.hits.write_text("")
-        self.args.r2_names.write_text(
-            self.args.r2_names.read_text().replace("original.987", "other")
+        self.args.r2.write_text(
+            self.args.r2.read_text().replace("original.987", "other")
         )
         with self.assertRaisesRegex(ValueError, "names disagree"):
             classify(self.args)
 
     def test_r2_only_hits_do_not_count(self):
         self.args.hits.write_text(hit(1, 2) + hit(2, 2) + hit(3, 2))
-        self.assertEqual(hit_coverage(self.args), (3, 0))
         classify(self.args)
+        self.assertEqual(self.summary()["r1_reads_with_hits"], "0")
         self.assertEqual(self.summary()["classification"], "not_mixed")
         self.assertEqual(self.summary()["r1_hit_pct"], "0.000")
 
