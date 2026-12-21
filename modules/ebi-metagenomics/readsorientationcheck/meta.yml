@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "readsorientationcheck"
+description: |
+  Check whether the R1 reads of a sample have mixed orientation (forward and reverse reads in the same file).
+  The module takes the first N R1 reads with seqkit and searches them with cmsearch (--hmmonly --cut_ga).
+  A Python script then counts the reads that match each strand.
+  By default, more than half of the tested R1 reads must have an accepted Rfam hit to evaluate orientation.
+  The sample is "mixed" when the forward percentage among tested R1 reads with accepted hits falls
+  between --min-forward-pct and --max-forward-pct, including both boundaries.
+  The defaults are 40 and 60, so forward percentages from 40% to 60% are classified as mixed.
+  The limits can be set independently, for example to 50 and 60 for a 50%-60% range.
+  Use task.ext.args for extra cmsearch arguments (for example "-Z 1000")
+  and task.ext.args2 for the script (for example "--min-forward-pct 40 --max-forward-pct 60 --min-hit-pct 50").
+  Each hit-bearing read is counted once, including reads with tied strand scores.
+  If a nonempty sample is at or below --min-hit-pct, the module emits not_mixed and explains the insufficient hits in the TSV report.
+
+keywords:
+  - amplicon
+  - orientation
+  - strand
+  - qc
+  - cmsearch
+  - rfam
+tools:
+  - "seqkit":
+      description: "Cross-platform and ultrafast toolkit for FASTA/Q file manipulation"
+      homepage: "https://bioinf.shenwei.me/seqkit/"
+      documentation: "https://bioinf.shenwei.me/seqkit/usage/"
+      tool_dev_url: "https://github.com/shenwei356/seqkit"
+      doi: "10.1371/journal.pone.0163962"
+      licence: ["MIT"]
+      identifier: biotools:seqkit
+  - "infernal":
+      description: "Infernal ('INFERence of RNA ALignment') is for searching DNA sequence databases for RNA structure and sequence similarities"
+      homepage: "http://eddylab.org/infernal/"
+      documentation: "http://eddylab.org/infernal/Userguide.pdf"
+      tool_dev_url: "https://github.com/EddyRivasLab/infernal"
+      doi: "10.1093/bioinformatics/btt509"
+      licence: ["BSD-3-Clause"]
+      identifier: biotools:infernal
+
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`
+    - reads:
+        type: file
+        description: |
+          FASTQ file(s), plain or gzip. For paired-end data, give [R1, R2]; the module screens R1 only.
+          Use the raw reads, before trimming, sorting or merging.
+          Each sampled R1 read must have a unique ID (the first word of the FASTQ header after @).
+        pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+  - covariance_model:
+      type: file
+      description: Covariance model file for cmsearch (for example Rfam ribo.cm). All models must have gathering (GA) cutoffs.
+      pattern: "*.cm"
+      ontologies: []
+  - n_reads:
+      type: integer
+      description: |
+        Number of R1 reads to search (the first N reads in the file).
+output:
+  tsv:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`
+      - "*.orientation.tsv":
+          type: file
+          description: |
+            TSV file with a header and one row. Columns: sample, cm_database, reads_requested, reads_tested,
+            resolved, forward, reverse, no_hit, forward_pct_of_hit_reads, min_forward_pct, max_forward_pct,
+            hit_reads, hit_pct_of_tested, min_hit_pct, report, classification.
+            hit_reads counts each tested R1 read with an accepted Rfam hit once, including reads with tied strand scores.
+            hit_pct_of_tested is 100 times hit_reads divided by reads_tested. It is blank for empty input.
+            Orientation is evaluated only when hit_pct_of_tested exceeds min_hit_pct (default 50).
+            forward_pct_of_hit_reads is 100 times forward divided by hit_reads. It is blank when orientation
+            was skipped or when all hit-bearing reads had tied strand scores.
+            report gives the human-readable result, including the reason when too few reads had Rfam hits.
+            classification gives the sample-level call passed to Nextflow.
+          pattern: "*.orientation.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  cmsearch_tbl:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`
+      - "*.cmsearch.tbl.gz":
+          type: file
+          description: cmsearch --tblout table for the searched reads. Target names are the original R1 read IDs.
+          pattern: "*.cmsearch.tbl.gz"
+          ontologies: []
+  classification:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`
+      - classification:
+          type: string
+          description: |
+            The module emits one of four sample-level calls.
+            mixed means hit coverage passed and the forward percentage among reads with hits is within the configured range, including both boundaries.
+            not_mixed means the forward percentage is outside that range, or the sample was nonempty and hit coverage was at or below the cutoff.
+            For insufficient coverage, including zero hits in a nonempty sample, the TSV report column gives the reason.
+            no_hits means the input was empty and zero R1 reads were tested.
+            no_resolved_hits means hit coverage passed, but every read with an accepted hit had equal best forward and reverse scores.
+  versions_infernal:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - infernal:
+          type: string
+          description: The name of the tool
+      - "cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_seqkit:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - seqkit:
+          type: string
+          description: The name of the tool
+      - "seqkit version | sed 's/^seqkit v//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //g'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - infernal:
+          type: string
+          description: The name of the tool
+      - "cmsearch -h | grep -o '^# INFERNAL [0-9.]*' | sed 's/^# INFERNAL *//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - seqkit:
+          type: string
+          description: The name of the tool
+      - "seqkit version | sed 's/^seqkit v//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //g'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@mberacochea"
+maintainers:
+  - "@mberacochea"
