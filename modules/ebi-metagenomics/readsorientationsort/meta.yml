@@ -48,7 +48,7 @@ input:
         description: Sample metadata, for example [id:'sample1', single_end:false].
     - reads:
         type: file
-        description: Exactly two synchronized raw FASTQs in [R1, R2] order, plain or gzip. Paired-end only.
+        description: Two paired-end raw FASTQs in [R1, R2] order, plain or gzip.
         pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
         ontologies: []
   - covariance_model:
