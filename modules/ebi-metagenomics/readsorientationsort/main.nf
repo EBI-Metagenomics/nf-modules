@@ -41,16 +41,15 @@ process READSORIENTATIONSORT {
         seqkit fx2tab -j ${task.cpus} "\${reads[mate-1]}" -o "R\${mate}.tsv"
         # Only the search targets need unique names, because FASTQ IDs can repeat.
         awk -F '\\t' -v mate="\$mate" '
-            { print ">" NR "/" mate; print \$(NF-1) }
+            { print ">" NR; print \$(NF-1) }
             END { if (mate == 1) print NR > "R1.count" }
         ' "R\${mate}.tsv" > "R\${mate}.fasta"
         cmsearch --cpu ${task.cpus} --noali --hmmonly --cut_ga ${args} \\
             --tblout "R\${mate}.tbl" "\${model[@]}" "R\${mate}.fasta" > "R\${mate}.log"
     done
 
-    LC_ALL=C sort -t / -k1,1n R1.tbl R2.tbl > hits.sorted.tbl
     classify_read_pairs.py --sample "\$sample" --pair-policy ${nextflow.util.Escape.path(pair_policy)} \\
-        --r1 R1.tsv --r2 R2.tsv --r1-count "\$(cat R1.count)" --hits hits.sorted.tbl
+        --r1 R1.tsv --r2 R2.tsv --r1-count "\$(cat R1.count)" --hits R1.tbl R2.tbl
 
     if [[ \$(cat classification.txt) == not_mixed ]]; then
         for mate in 1 2; do
