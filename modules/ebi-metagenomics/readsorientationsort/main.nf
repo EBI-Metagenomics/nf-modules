@@ -66,7 +66,7 @@ process READSORIENTATIONSORT {
         seqkit fq2fa -j ${task.cpus} tmp/R\${mate}.fastq -o tmp/R\${mate}.fasta
         cmsearch --cpu ${workers} --noali --hmmonly --cut_ga -Z ${zMb} \\
             --tblout cmsearch/${prefix}.R\${mate}.tbl \\
-            ../${quote.call(covariance_model)} tmp/R\${mate}.fasta > cmsearch/R\${mate}.log 2>&1
+            $$covariance_model/*.cm tmp/R\${mate}.fasta > cmsearch/R\${mate}.log 2>&1
     done
 
     # Disk-backed sorting lets Python examine one pair's hits at a time.
